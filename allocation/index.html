@@ -1,84 +1,918 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#162635">
-<meta name="description" content="六类资产投资组合配置与再平衡计算器">
-<title>Allocation｜投资组合计算器</title>
-<style>
-:root{--bg:#f5f7f9;--paper:#fff;--ink:#1b2939;--muted:#7b8999;--edge:#e4e9ee;--teal:#19766c;--tealsoft:#eef6f4;--red:#aa554d;--header:#162635;--r:13px}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}input,button{font:inherit;color:inherit}button{cursor:pointer}input{font-variant-numeric:tabular-nums}input[type=number]{appearance:textfield;-moz-appearance:textfield}input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
-header{background:var(--header);height:64px;color:#fff;display:flex;align-items:center}header>div{width:min(1080px,calc(100% - 40px));margin:auto;display:flex;align-items:center;justify-content:space-between}.brand{font-size:13px;font-weight:800;letter-spacing:.14em}.brand b{display:inline-flex;margin-right:10px;align-items:center;justify-content:center;width:27px;height:27px;border-radius:7px;border:1px solid #84919b;font-size:14px;letter-spacing:0}.topnote{font-size:11px;letter-spacing:.05em;color:#a5b0bc}
-main{width:min(1080px,calc(100% - 40px));margin:34px auto 55px}.intro{display:flex;align-items:center;justify-content:space-between;margin-bottom:21px;gap:12px}h1{font-size:29px;line-height:1.2;margin:0;font-weight:750;letter-spacing:-.035em}.tiny-action{font-size:12px;border:1px solid #d7dfe6;background:#fff;color:#607183;padding:9px 13px;border-radius:7px}.tiny-action:hover{background:#f3f6f8}
-.summary{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:12px;margin-bottom:18px}.tile{background:#fff;border:1px solid var(--edge);border-radius:var(--r);padding:19px 21px;min-width:0}.tile.focus{border-color:#bcd8d0}.tile-label{font-size:12px;color:var(--muted);margin-bottom:12px;font-weight:550}.tile-value{font-size:24px;line-height:1.3;font-weight:760;letter-spacing:-.04em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.budget-wrap{display:flex;align-items:center;border-bottom:1px solid #c9dfd9;padding-bottom:4px}.budget-wrap span{font-size:23px;color:var(--teal);font-weight:700;margin-right:7px}.budget-wrap input{width:100%;min-width:0;background:transparent;border:0;outline:0;font-size:25px;font-weight:760;letter-spacing:-.04em;color:var(--ink)}.budget-wrap:focus-within{border-color:var(--teal)}
-.panel{border-radius:var(--r);background:var(--paper);border:1px solid var(--edge);overflow:hidden;margin-bottom:17px}.panel-head{min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 21px}.panel-head h2{font-size:16px;font-weight:740;letter-spacing:-.015em;margin:0}.panel-note{font-size:11px;color:var(--muted)}
-.headrow,.asset-row{display:grid;grid-template-columns:minmax(205px,2fr) minmax(140px,1.05fr) minmax(115px,.8fr) minmax(95px,.7fr);gap:12px;align-items:center;padding:0 22px}.headrow{height:36px;background:#f9fafb;border-block:1px solid var(--edge);font-size:11px;color:#8794a2;font-weight:600}.headrow span:not(:first-child){text-align:right}.asset-row{min-height:76px;border-bottom:1px solid #eef1f4}.asset-row:last-child{border-bottom:0}.asset-identity .actual{display:none}.asset-title{font-weight:680;font-size:13px;line-height:1.45}.asset-code{margin-top:4px;font-size:11px;color:#95a1ae}.control{display:flex;align-items:center;justify-content:flex-end;position:relative;min-width:0}.control input{height:38px;width:100%;border:1px solid #e0e6ec;border-radius:7px;outline:0;background:#fbfcfd;text-align:right;padding:0 12px;font-size:14px;font-weight:650}.control input:focus{background:#fff;border-color:#84b7ad;box-shadow:0 0 0 3px #e9f4f1}.control.target input{padding-right:28px}.suffix{position:absolute;right:10px;font-size:11px;color:#93a0ad;pointer-events:none}.actual{font-size:13px;font-weight:650;text-align:right;color:#617183;font-variant-numeric:tabular-nums}.foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--edge);background:#fafbfc;padding:14px 22px;font-size:12px;color:var(--muted)}#target-sum{font-weight:750;color:var(--teal)}#target-sum.invalid{color:var(--red)}
-.mode{display:flex;gap:2px;padding:3px;background:#f1f4f6;border:1px solid #e7eaed;border-radius:8px;white-space:nowrap}.mode button{border:0;background:transparent;font-size:11px;color:#738392;border-radius:6px;padding:8px 10px}.mode button.selected{background:#fff;color:var(--ink);font-weight:720;box-shadow:0 1px 3px #263e5415}
-.output-row{display:grid;grid-template-columns:minmax(150px,1.6fr) minmax(120px,1fr) minmax(100px,.8fr);gap:12px;align-items:center;min-height:64px;border-top:1px solid #eef1f4;padding:10px 22px}.output-name{font-weight:640;font-size:13px}.output-code{font-size:11px;color:#98a5b1;margin-top:4px}.order{text-align:right;font-size:19px;font-weight:760;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.order small{font-size:10px;font-weight:650;letter-spacing:0;margin-right:7px}.order.buy{color:var(--teal)}.order.sell{color:var(--red)}.order.hold{color:#8c99a6}.projected{text-align:right;color:#526478;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}.projected small{font-size:11px;color:#98a3ae;display:block;font-weight:500;margin-top:3px}.result-foot{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-top:1px solid var(--edge);background:var(--tealsoft)}.result-foot .left{font-size:12px;color:#5d756f}.result-foot .left b{display:block;font-size:12px;color:#2f4944;margin-bottom:2px}.result-foot .big{color:var(--teal);font-weight:760;font-size:21px;white-space:nowrap;font-variant-numeric:tabular-nums}.error{padding:16px 22px;color:var(--red);font-weight:600;background:#fff4f2;border-top:1px solid #efcfcb;display:none}
-@media(max-width:750px){header{height:55px}header>div,main{width:calc(100% - 28px)}main{margin:24px auto 42px}h1{font-size:24px}.intro{margin-bottom:17px}.summary{grid-template-columns:1fr 1fr;gap:9px}.summary .focus{grid-column:1/-1;grid-row:1}.tile{padding:15px;border-radius:11px}.tile-value{font-size:21px}.budget-wrap input{font-size:24px}.tile-label{font-size:11px;margin-bottom:9px}.panel-head{padding:15px}.panel-head h2{font-size:15px}.panel-note{display:none}.headrow{display:none}.asset-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;padding:14px 15px;min-height:114px}.asset-identity{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px}.asset-identity .actual{display:block;font-size:12px}.desktop-actual{display:none}.control:before{position:absolute;left:0;top:-13px;font-size:10px;color:#92a0ad}.control.amount:before{content:'当前市值（元）'}.control.target:before{content:'目标占比（%）'}.control{margin-top:13px}.control input{height:38px}.foot{padding:13px 15px}.panel-head.mode-head{align-items:flex-start}.mode button{font-size:10px;padding:8px 7px}.output-row{padding:10px 15px;grid-template-columns:minmax(0,1.4fr) minmax(0,1.1fr) minmax(58px,.6fr);gap:6px}.output-name{font-size:12px}.order{font-size:16px}.order small{font-size:10px;margin-right:3px}.projected{font-size:12px}.projected small{font-size:10px}.result-foot{padding:15px}.result-foot .big{font-size:18px}}
-@media(max-width:360px){.panel-head.mode-head{display:block}.mode{margin-top:10px;width:max-content}.output-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px}.projected{grid-column:2;font-size:11px}.projected small{display:none}}
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f9">
+<meta name="description" content="查看长期投资组合的目标权重、全球市场区间涨跌幅及本期再平衡计划。">
+<title>ALLOCATION · 投资组合</title>
+<style>:root{
+ --paper:#f6f7f9;--white:#fff;--ink:#202833;--dim:#485363;--muted:#626c79;--edge:#dce2e9;
+ --accent:#355f92;--accent-hover:#274b76;--selected:#eaf1f9;--secondary:#515c67;--error:#9e3935;--radius:10px;
+ --gain:#bc3e34;--loss:#117345;--plot:#416fa6;--benchmark:#7e8997;
+ --ring:#527cac;--ring-track:#dce6f0;--rule:#e5e9ee;color-scheme:light;
+ font-family:Inter,"Helvetica Neue","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;
+ color:var(--ink);background:var(--paper);font-size:16px;font-synthesis:none;font-variant-numeric:tabular-nums;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:18px;-webkit-text-size-adjust:100%}
+body{margin:0;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,dl,dd{margin:0}
+button,input,select{font:inherit;color:inherit}
+button,a,summary,input{-webkit-tap-highlight-color:transparent}
+button,summary{cursor:pointer}
+button{border:0;background:none}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible,summary:focus-visible,svg:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+.sr-only,.icon-bank{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.skip{position:fixed;top:-70px;left:14px;padding:12px;background:#fff;z-index:20}
+.skip:focus{top:8px}
+.wrap{width:min(1176px,calc(100% - 72px));margin-inline:auto}
+.ico{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.site-header{border-bottom:1px solid var(--edge);background:#fff}
+.head-inner{min-height:65px;display:flex;align-items:center;gap:64px}
+.brand,.footer-brand{font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-weight:800;letter-spacing:.11em}
+.brand{display:flex;gap:11px;align-items:center;font-size:16px}
+.logo{display:flex;align-items:flex-end;justify-content:center;gap:3px;width:31px;height:31px;padding:7px 6px;border-radius:5px;background:#304d70}
+.logo i{width:4px;border-radius:1px;background:#fff}
+.logo i:nth-child(1){height:6px}.logo i:nth-child(2){height:11px}.logo i:nth-child(3){height:17px}
+nav{display:flex;gap:31px;align-self:stretch}
+nav a{display:flex;align-items:center;position:relative;font-size:.87rem;font-weight:560;color:var(--dim)}
+nav a.current{color:var(--accent);font-weight:700}
+nav a.current:after{content:"";position:absolute;bottom:-1px;left:3px;right:3px;height:3px;border-radius:2px;background:var(--accent)}
+.currency{margin-left:auto;font-size:.8rem;letter-spacing:.07em;font-weight:650;white-space:nowrap}
+.currency span{color:var(--muted);font-weight:450;letter-spacing:0;margin-left:4px}
+.page-title,.section-head,.card-head,.plan-toolbar,.data-caption,.plan-total,.site-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.page-title{padding:32px 0 23px;align-items:flex-end}
+h1{font-size:clamp(2.25rem,3.4vw,3.25rem);line-height:1.18;letter-spacing:-.065em;font-weight:720}
+
+.asof{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:.85rem;padding-bottom:2px}
+.asof .ico{width:16px;height:16px}
+.overview-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(295px,1fr);gap:18px}
+.strategy-card,.capital-card,.market-panel,.plan-panel{border-radius:var(--radius);overflow:hidden}
+.strategy-card{background:linear-gradient(110deg,#f2f7fc 0%,#fff 62%);color:var(--ink);padding:22px 26px 17px;border:1px solid var(--edge)}
+.capital-card,.market-panel,.plan-panel{background:var(--white);border:1px solid var(--edge)}
+.card-head h2,.card-head label{font-size:1.08rem;font-weight:680;letter-spacing:-.02em}
+.link-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--accent);font-size:.86rem;padding:5px 2px;line-height:1.5}
+.link-btn .ico{height:16px;width:16px}.link-btn:hover{color:var(--accent-hover);text-decoration:underline;text-underline-offset:3px}
+.allocation-body{display:grid;grid-template-columns:minmax(140px,.85fr) minmax(220px,1.15fr);gap:clamp(16px,3vw,46px);align-items:center;padding:11px 1.6% 12px 0}
+.donut{position:relative;width:min(100%,194px);aspect-ratio:1;justify-self:center}
+.donut svg{width:100%;height:100%;display:block}
+.donut-label{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;pointer-events:none}
+.donut-label>div{display:flex;align-items:baseline;line-height:1;color:var(--ink)}
+.donut-label b{font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:clamp(2.65rem,4.3vw,3.6rem);letter-spacing:-.075em;font-weight:640}
+.donut-label span{font-size:1.28rem;margin-left:3px;font-weight:500}
+.donut-label small{margin-top:8px;font-size:.86rem;letter-spacing:.06em;color:var(--dim)}
+.asset-legend{list-style:none;padding:0;display:grid;gap:0}
+.asset-legend li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:11px;border-bottom:1px solid var(--rule);padding:5px 0;min-height:29px}
+.asset-legend li:last-child{border-bottom:0}
+.asset-legend .name{font-size:.89rem;color:var(--dim)}.asset-legend b{font-family:Inter,Arial,sans-serif;color:var(--ink);font-size:1.02rem;letter-spacing:-.025em;font-weight:650}
+.strategy-foot{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.8rem;padding-top:12px;border-top:1px solid var(--edge);line-height:1.55}
+.capital-card{padding:22px 24px 19px;display:flex;flex-direction:column}
+.budget-field{display:flex;align-items:center;border-bottom:1px solid #bfc3c5;gap:6px;margin:18px 0 14px;padding-bottom:7px}
+.budget-field:focus-within{border-color:var(--accent)}
+.yen{font-size:1.65rem;font-weight:540;align-self:center;color:#51565a}
+.budget-field input{width:100%;min-width:0;border:0;background:transparent;outline:0;border-radius:3px;font-size:clamp(2rem,3.3vw,3rem);line-height:1.18;font-weight:610;letter-spacing:-.065em;font-family:Inter,"Helvetica Neue",Arial,sans-serif}
+.budget-field input:focus-visible{outline:none}
+.edit-icon{cursor:text;color:var(--muted);line-height:1}
+.capital-stats{display:flex;flex-direction:column;gap:9px;margin-bottom:16px;font-size:.91rem}
+.capital-stats>div{display:flex;justify-content:space-between;gap:12px}
+.capital-stats dt{color:var(--dim)}.capital-stats dd{font-weight:650;overflow-wrap:anywhere}
+.primary-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:5px;min-height:42px;margin-top:auto;font-weight:700;font-size:.94rem}
+.primary-btn:hover{background:var(--accent-hover)}
+.section-gap{margin-top:38px}.section-head{margin-bottom:15px;align-items:flex-end}
+.section-head h2{font-size:clamp(1.55rem,2.35vw,2.08rem);letter-spacing:-.055em;line-height:1.24}
+
+.market-controls{display:flex;align-items:center;gap:9px;flex:none}
+.seg{display:inline-flex;align-items:center;gap:2px;padding:3px;background:#f7f9fb;border:1px solid var(--edge);border-radius:6px}
+.seg button{font-size:.87rem;color:#51575b;line-height:1.3;min-height:32px;padding:5px 14px;border-radius:5px;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--selected);color:var(--accent-hover);font-weight:650;box-shadow:inset 0 0 0 1px #aebfd4}
+.seg button[aria-pressed="false"]:hover{background:#eff3f7}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:39px;height:39px;border-radius:5px;border:1px solid #d8dadc;background:#fff;color:#495055}
+.icon-btn:hover{background:#f3f6f9}
+.icon-btn[disabled]{color:#5e6467;cursor:progress}
+.icon-btn[disabled] svg{animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.market-main{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(300px,1fr)}
+.chart-column{min-width:0;padding:22px 26px 18px}
+.chart-name{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.chart-name h3{font-size:1.24rem;letter-spacing:-.035em}.ticker{font-family:"SFMono-Regular",Consolas,monospace;font-size:.78rem;color:var(--muted);letter-spacing:.055em}
+.quote-line{display:flex;align-items:stretch;flex-wrap:wrap;column-gap:20px;row-gap:8px;margin:13px 0 12px}
+.quote-primary,.quote-secondary{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:3px}
+.quote-secondary{border-inline-start:1px solid var(--edge);padding-inline-start:20px}
+.metric-label{font-size:.76rem;line-height:1.4;color:var(--muted)}
+.quote-primary strong{font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:2.22rem;line-height:1.03;letter-spacing:-.045em}
+.up{color:var(--gain)}.down{color:var(--loss)}.flat{color:var(--muted)}
+.level-detail{font-size:1rem;color:var(--ink);font-weight:560;line-height:1.4;margin-bottom:2px}
+.chart-legends{display:flex;align-items:center;gap:18px;color:var(--dim);font-size:.81rem;min-height:27px;flex-wrap:wrap}
+.chart-legends>span,.bench{display:inline-flex;gap:6px;align-items:center}.chart-legends b{font-weight:550}
+.line-sample{width:17px;height:0;border-top:2px solid var(--plot);display:inline-block}
+.line-sample.dash{border-top:2px dashed var(--benchmark)}
+.bench{cursor:pointer}.bench input{width:14px;height:14px;margin:0 1px 0 0;accent-color:var(--accent)}
+.chart-wrap{position:relative;margin:5px 0 0;height:186px}
+#market-chart{width:100%;height:100%;display:block;touch-action:pan-y}
+#market-chart text{font-family:Inter,"Noto Sans CJK SC",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.chart-tip{pointer-events:none;position:absolute;z-index:2;padding:8px 10px;color:var(--ink);background:#fff;box-shadow:0 3px 12px #20232619;border:1px solid var(--edge);border-radius:5px;font-size:.75rem;line-height:1.65;max-width:calc(100% - 4px)}
+.chart-tip>div{display:grid;grid-template-columns:minmax(0,1fr) auto 6.25ch;align-items:baseline;gap:8px}
+.chart-tip>div+div{margin-top:2px}.chart-tip time{font-size:.72rem;color:var(--muted);white-space:nowrap}.chart-tip strong{text-align:right;white-space:nowrap}
+.chart-meta,.data-caption,.fine,.overline{font-size:.8rem;color:var(--muted);line-height:1.65}
+.chart-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 13px;min-height:20px;margin:14px 0 0;font-size:.77rem;line-height:1.55}
+.chart-meta span{white-space:nowrap}.chart-meta span:empty{display:none}
+.chart-meta span+span{position:relative}.chart-meta span+span:before{content:"";position:absolute;left:-7px;top:.5em;height:.63em;border-inline-start:1px solid #c4c8ca}
+.markets-list{border-left:1px solid var(--edge);padding:19px 17px 11px;min-width:0}
+.list-heading,.region-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%}
+.list-heading{color:var(--muted);font-size:.8rem;padding:0 10px 8px}
+.region-row{border:1px solid transparent;border-bottom-color:var(--rule);text-align:left;padding:6px 10px;min-height:46px}
+.region-row:last-child{border-bottom-color:transparent}
+.region-row:hover{background:#f4f6f9;border-radius:7px}
+.region-row[aria-pressed="true"]{background:var(--selected);border-color:transparent;border-inline-start:3px solid var(--accent);padding-left:8px;border-radius:3px;color:var(--ink)}
+.region-left{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.region-area{min-width:2em;color:var(--muted);font-size:.79rem}
+.region-left strong{font-size:.91rem;font-weight:620}
+.region-detail{display:block;font-size:.75rem;line-height:1.55;color:var(--muted);text-align:right}
+.region-perf{font:650 1.04rem/1.32 Inter,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.025em;display:block;text-align:right;white-space:nowrap}
+.market-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 23px;background:#fafbfd;border-top:1px solid var(--edge);font-size:.82rem;color:var(--dim)}
+.fx-block{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}.fx-block b{color:var(--ink);font-size:1rem}.fx-code{font:.71rem "SFMono-Regular",Consolas,monospace;color:var(--muted);margin-left:4px}.fx-perf{white-space:nowrap}.fx-perf strong{margin-left:3px;font-weight:650}.data-state{text-align:right;color:var(--muted);font-size:.77rem}
+.data-caption{justify-content:flex-end;margin-top:5px;gap:15px}.data-caption .link-btn{font-size:.8rem;flex:none}
+.plan-toolbar{padding:16px 20px}
+.mode{background:#f7f9fb}
+#plan-mode-note,.plan-total{font-size:.85rem;color:var(--dim)}
+.plan-head,.plan-row{display:grid;grid-template-columns:minmax(176px,1.65fr) minmax(105px,1.05fr) minmax(68px,.65fr) minmax(66px,.64fr) minmax(98px,1fr) minmax(76px,.7fr);gap:16px;align-items:center;padding-inline:22px}
+.plan-head{padding-block:11px;background:#f3f6f9;border-block:1px solid var(--edge);font-size:.79rem;color:var(--muted)}
+.plan-head span:not(:first-child),.plan-row>div:not(:first-child){text-align:right}
+.plan-row{min-height:66px;border-bottom:1px solid #e9ebeb}
+.plan-name{display:flex;gap:10px;align-items:center}.plan-name b{font-size:.94rem;font-weight:650}
+.plan-name small{display:block;color:var(--muted);font-size:.77rem;margin-top:3px}
+.field{display:flex;align-items:center;justify-content:flex-end;position:relative;min-width:0}
+.num-input{width:100%;min-width:0;border:1px solid #d3d7d9;border-radius:6px;background:#fcfcfc;padding:7px 10px;height:35px;font-variant-numeric:tabular-nums;text-align:right}
+.num-input:hover{border-color:#9fa5a8}.num-input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.num-input[aria-invalid="true"],.budget-field:has([aria-invalid="true"]){border-color:var(--error)}
+.num-input::placeholder{color:#6f7478}
+.target-field{margin-left:auto;max-width:91px}.target-field input{padding-right:25px}.target-field>span{position:absolute;right:8px;color:var(--dim);font-size:.83rem;pointer-events:none}
+.current-weight,.after-weight{font-size:.89rem;color:var(--dim)}.order-val{font-weight:650;overflow-wrap:anywhere}
+.order-val small{display:inline-block;color:var(--muted);font-weight:450;font-size:.75rem;margin-right:6px}
+.order-val.buy{color:var(--ink)}.order-val.sell{color:var(--secondary)}.order-val.hold{font-weight:450;color:var(--muted)}
+.mobile-label{display:none}
+.plan-total{padding:13px 22px;flex-wrap:wrap}.plan-total b{margin-left:4px;color:var(--ink)}
+#cash-account{font-size:.88rem;color:var(--ink);text-align:right}
+#plan-error{margin:0 20px 14px;padding:10px 14px;border-radius:6px;background:#faf1f1;color:#8f3732;font-size:.9rem}
+.site-foot{border-top:1px solid var(--edge);margin-top:42px;padding:18px 0 28px;color:var(--muted);font-size:.78rem}
+.footer-brand{color:#53585c;font-size:.76rem}
+dialog{width:min(615px,calc(100% - 28px));max-height:min(84vh,830px);padding:0;border:1px solid #d8dbdc;border-radius:9px;color:var(--ink);box-shadow:0 22px 80px #1e212435;background:var(--white)}
+dialog::backdrop{background:#1e212465}
+.modal-head{position:sticky;top:0;background:#fff;z-index:1;padding:20px 24px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--edge)}
+.modal-head h2{font-size:1.5rem;letter-spacing:-.04em}.overline{margin-bottom:3px}
+.modal-body{padding:3px 24px 23px}.modal-body h3{font-size:1.03rem;margin:19px 0 6px}
+.modal-body p{line-height:1.78;font-size:.94rem;color:#4b5156;margin-bottom:9px}.modal-body .fine{font-size:.84rem}
+.stress{display:grid;grid-template-columns:auto 1fr;gap:18px;background:#f3f6f9;border-radius:9px;padding:15px 16px;margin:13px 0}
+.stress small{font-size:.8rem;color:var(--dim)}.stress strong{display:block;font-size:1.8rem;letter-spacing:-.045em;margin-top:3px}.stress p{margin:0;align-self:center;font-size:.84rem}
+.weights-table,.source-table{font-size:.86rem;width:100%;border-collapse:collapse;margin:14px 0}
+.weights-table th,.weights-table td{padding:9px 6px;border-bottom:1px solid var(--edge);text-align:left;vertical-align:top;line-height:1.6}
+.weights-table td:first-child{font-weight:600;width:23%}
+.weights-table :is(td,th):nth-child(2),.weights-table :is(td,th):nth-child(3){text-align:right;white-space:nowrap;width:12%}.weights-table :is(td,th):last-child{padding-left:14px}
+.weights-table td:last-child{color:var(--dim)}.modal-body .modal-intro{margin:16px 0 8px;color:var(--ink);font-weight:550}
+.weights-table th:first-child,.weights-table td:first-child{text-align:left}.weights-table th{color:var(--dim);font-weight:550}
+.source-table>div{padding:7px 0;border-bottom:1px solid var(--edge);display:flex;justify-content:space-between;gap:10px}
+.source-table small{color:var(--dim);text-align:right}.source-links{display:flex;flex-wrap:wrap;gap:5px 15px;padding-top:9px}
+.source-links a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-size:.82rem;line-height:1.7}
+@media(min-width:1500px){.page-title{padding-top:39px}.section-gap{margin-top:44px}}
+@media(max-width:910px){
+ .wrap{width:calc(100% - 44px)}.head-inner{gap:38px}
+ .overview-grid{grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr);gap:13px}
+ .strategy-card,.capital-card{padding:17px 17px 15px}.allocation-body{grid-template-columns:minmax(115px,.85fr) minmax(162px,1fr);gap:11px}.donut{max-width:158px}
+ .asset-legend li{gap:8px}.chart-column{padding:18px 17px 16px}.market-main{grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr)}
+ .markets-list{padding:15px 10px 9px}.plan-head,.plan-row{gap:8px;padding-inline:14px;grid-template-columns:minmax(150px,1.5fr) minmax(80px,1fr) minmax(60px,.65fr) minmax(55px,.6fr) minmax(84px,1fr) minmax(66px,.66fr)}
+}
+@media(max-width:690px){
+ html{scroll-padding-top:10px}
+ .wrap{width:calc(100% - 28px)}.head-inner{min-height:54px;gap:12px;justify-content:space-between}
+ .brand{font-size:.81rem;gap:6px}.logo{width:25px;height:25px;padding:5px;gap:2px}.logo i{width:3px}.logo i:nth-child(3){height:15px}
+ nav{gap:17px}nav a{font-size:.8rem}.currency{display:none}
+ .page-title{padding:22px 0 14px}.asof{font-size:.75rem;gap:4px}.asof .ico{display:none}
+ h1{font-size:2.35rem}.overview-grid{grid-template-columns:1fr;gap:11px}
+ .strategy-card{padding:17px 18px 12px}.card-head h2,.card-head label{font-size:1rem}
+ .allocation-body{grid-template-columns:minmax(85px,.8fr) minmax(156px,1fr);gap:13px;padding:7px 0 11px}
+ .asset-legend li{min-height:25px;padding:3px 0}.asset-legend .name{font-size:.84rem}.asset-legend b{font-size:.94rem}
+ .donut{max-width:156px}.donut-label b{font-size:2.65rem}.donut-label small{font-size:.78rem;margin-top:5px}.donut-label span{font-size:1rem}
+ .strategy-foot{padding-top:9px;font-size:.76rem}
+ .capital-card{padding:15px 17px;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:3px 15px;align-items:center}
+ .capital-card .card-head{display:block}.budget-field{grid-row:2;margin:0;align-self:center;gap:3px;padding:4px 0 5px}
+ .budget-field input{font-size:1.86rem}.yen{font-size:1.15rem}.edit-icon .ico{width:14px;height:14px}
+ .capital-stats{grid-column:2;grid-row:1/3;font-size:.79rem;gap:8px;margin:0;padding-left:12px;border-left:1px solid var(--edge)}
+ .capital-stats>div{display:block}.capital-stats dd{margin-top:1px;font-size:.92rem}
+ .primary-btn{grid-column:1/-1;margin-top:10px;min-height:37px;font-size:.87rem}
+ .section-gap{margin-top:27px}.section-head{margin-bottom:11px;gap:6px;align-items:center}.section-head h2{font-size:1.55rem}
+ .market-controls{gap:5px}.seg{gap:1px;padding:2px}.seg button{padding:5px 8px;font-size:.78rem;min-height:29px}.icon-btn{width:33px;height:33px}
+ .market-main{grid-template-columns:1fr}.chart-column{padding:17px 15px 15px}.chart-name h3{font-size:1.12rem}
+ .quote-line{gap:12px;margin:11px 0 9px}.quote-primary strong{font-size:1.93rem}.quote-secondary{padding-inline-start:14px}.level-detail{font-size:.92rem}.metric-label{font-size:.73rem}
+ .chart-wrap{height:165px}.chart-meta{font-size:.73rem;margin-top:12px;gap:3px 10px}.chart-meta span+span:before{left:-5px}.chart-legends{gap:11px}
+ .markets-list{padding:8px 12px;border-left:0;border-top:1px solid var(--edge)}.region-row{min-height:37px;padding:4px 8px}
+ .region-right{display:flex;gap:9px;align-items:baseline;flex-direction:row-reverse}.region-detail{font-size:.73rem}.region-perf{font-size:.96rem}.region-left{gap:5px}
+ .market-bottom{flex-wrap:wrap;padding:11px 15px;gap:5px}.fx-block{gap:2px 8px}.fx-code{display:none}.data-state{font-size:.74rem}
+ .data-caption{align-items:flex-start;line-height:1.55;margin-top:6px}.data-caption .link-btn{padding-top:0}
+ .plan-toolbar{padding:11px 12px}.mode button{padding:6px 9px}#plan-mode-note{font-size:.75rem}
+ .plan-head{display:none}.plan-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.85fr);gap:9px 8px;padding:13px 13px;align-items:end;border-top:1px solid #dfe2e3;border-bottom:0}
+ .plan-name{align-self:center;grid-column:1/3}.plan-name b{font-size:.92rem}.plan-name small{font-size:.75rem}
+ .plan-row .order-cell{grid-column:3;grid-row:1;text-align:right}.order-val{font-size:.88rem}.order-val small{display:block;margin:0 0 1px}
+ .plan-row .amount-cell{grid-column:1;grid-row:2}.plan-row .target-cell{grid-column:2;grid-row:2}
+ .plan-row .current-cell,.plan-row .after-cell{grid-column:3;grid-row:2;align-self:start;font-size:.72rem;display:flex;gap:4px;justify-content:flex-end}
+ .plan-row .after-cell{align-self:end;margin-bottom:4px}.current-weight,.after-weight{font-size:.77rem}
+ .mobile-label{display:block;color:var(--muted);font-size:.72rem;line-height:1.5;margin-bottom:2px;text-align:left}.current-cell .mobile-label,.after-cell .mobile-label{margin:0;font-size:.7rem}
+ .target-field{max-width:none}.num-input{height:35px;padding:4px 7px;font-size:1rem}.target-field input{padding-right:23px}
+ .plan-total{padding:11px 13px;border-top:1px solid var(--edge);gap:4px}#cash-account{font-size:.8rem}
+ .data-caption{font-size:.74rem}.site-foot{margin-top:25px}.modal-head{padding:15px 16px 12px}.modal-body{padding:0 16px 15px}.stress{gap:10px;padding:12px}
+}
+@media(max-width:385px){.wrap{width:calc(100% - 20px)}nav{gap:10px}.asof{font-size:.7rem}.allocation-body{gap:8px;grid-template-columns:minmax(85px,.75fr) minmax(142px,1fr)}.region-area{display:none}.region-right{gap:5px}.market-controls .seg button{padding:5px 6px}.plan-row{padding-inline:9px;gap:8px 5px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.001ms!important;transition:none!important}}
+
+.bench small{color:var(--muted);font-size:.75rem}
+nav a,.section-head>.link-btn{white-space:nowrap}.section-head>.link-btn{flex:none}
+@media(max-width:355px){
+ .head-inner{gap:3px}.brand{font-size:.72rem;letter-spacing:.07em;gap:4px}.logo{width:22px;height:22px}nav{gap:8px}nav a{font-size:.73rem}
+ .strategy-card{padding-inline:12px}.allocation-body{grid-template-columns:minmax(85px,.75fr) minmax(136px,1.1fr);gap:6px}
+ .donut-label b{font-size:1.7rem}.donut-label span{font-size:.72rem}.donut-label small{font-size:.66rem;margin-top:3px}
+ .asset-legend li{gap:5px}.asset-legend .name{font-size:.78rem}.asset-legend b{font-size:.84rem}
+ .strategy-foot{font-size:.73rem}.section-head>.link-btn{font-size:.76rem}#plan-mode-note{font-size:.7rem}
+}
+
+#plan-mode-note{text-align:right;line-height:1.45}.plan-toolbar .seg{flex:none}
+
+@media(max-width:540px){
+ .market-heading{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ .market-controls{justify-content:space-between;gap:10px}
+ #periods{flex:1;display:grid;grid-template-columns:repeat(5,1fr)}
+ #periods button{padding-inline:3px;font-size:.83rem;min-height:31px}
+ .market-controls .icon-btn{height:37px;width:37px}
+ .weights-table{font-size:.79rem}.weights-table th,.weights-table td{padding:7px 3px}
+ .weights-table :is(td,th):last-child{padding-left:8px}
+}
+@media(max-width:420px){
+ .region-right{display:grid;gap:1px}.region-detail{font-size:.70rem}
+ .chart-meta{display:grid;grid-template-columns:max-content 1fr;gap:2px 13px}.chart-meta #chart-range{grid-column:1/-1}
+ .chart-meta #chart-stamp:before{display:none}.chart-meta #chart-origin:before{left:-7px}
+ .weights-table td:first-child{width:22%}
+}
+@media(max-width:365px){
+ .plan-toolbar{flex-wrap:wrap;gap:6px}#plan-mode-note{flex-basis:100%;text-align:left}
+ .chart-tip{padding:6px 7px}.chart-tip>div{gap:4px}
+}
+@media(min-width:911px){
+ .capital-card{padding:23px 26px 21px}
+ .strategy-card{padding:23px 28px 18px}
+ .plan-row{min-height:68px}
+}
 </style>
 </head>
 <body>
-<header><div><div class="brand"><b>A</b>ALLOCATION</div><div class="topnote">PORTFOLIO CALCULATOR</div></div></header>
-<main>
-<div class="intro"><h1>投资组合计算器</h1><button id="reset" class="tiny-action" type="button">恢复默认比例</button></div>
-<div class="summary">
- <div class="tile"><div class="tile-label">当前组合市值</div><div id="current-total" class="tile-value">¥0</div></div>
- <div class="tile focus"><div class="tile-label">本月可投入金额</div><div class="budget-wrap"><span>¥</span><input type="number" id="budget" min="0" step="100" value="14000" inputmode="decimal" aria-label="本月可投入金额"></div></div>
- <div class="tile"><div class="tile-label">配置后总市值</div><div id="future-total" class="tile-value">¥14,000</div></div>
-</div>
-<section class="panel" aria-labelledby="asset-heading">
- <div class="panel-head"><h2 id="asset-heading">01 / 当前持仓与目标</h2><span class="panel-note">金额与比例可编辑</span></div>
- <div class="headrow"><span>基金</span><span>当前市值（元）</span><span>目标比例</span><span>当前占比</span></div>
- <div class="asset-row" data-id="cn"><div class="asset-identity"><div><div class="asset-title">沪深300</div><div class="asset-code">510310 · 易方达</div></div><div class="actual" data-actual="cn">—</div></div><div class="control amount"><input data-amount="cn" type="number" min="0" step="0.01" value="0" inputmode="decimal" aria-label="沪深300ETF当前市值"></div><div class="control target"><input data-target="cn" type="number" min="0" max="100" step="0.5" value="30" inputmode="decimal" aria-label="沪深300目标占比"><span class="suffix">%</span></div><div class="actual desktop-actual" data-actual-desktop="cn">—</div></div>
- <div class="asset-row" data-id="sp"><div class="asset-identity"><div><div class="asset-title">标普500</div><div class="asset-code">096001 · 大成</div></div><div class="actual" data-actual="sp">—</div></div><div class="control amount"><input data-amount="sp" type="number" min="0" step="0.01" value="0" inputmode="decimal" aria-label="标普500等权重当前市值"></div><div class="control target"><input data-target="sp" type="number" min="0" max="100" step="0.5" value="30" inputmode="decimal" aria-label="标普500等权重目标占比"><span class="suffix">%</span></div><div class="actual desktop-actual" data-actual-desktop="sp">—</div></div>
- <div class="asset-row" data-id="nd"><div class="asset-identity"><div><div class="asset-title">纳斯达克100</div><div class="asset-code">021000 · 南方</div></div><div class="actual" data-actual="nd">—</div></div><div class="control amount"><input data-amount="nd" type="number" min="0" step="0.01" value="0" inputmode="decimal" aria-label="纳斯达克100当前市值"></div><div class="control target"><input data-target="nd" type="number" min="0" max="100" step="0.5" value="15" inputmode="decimal" aria-label="纳斯达克100目标占比"><span class="suffix">%</span></div><div class="actual desktop-actual" data-actual-desktop="nd">—</div></div>
- <div class="asset-row" data-id="au"><div class="asset-identity"><div><div class="asset-title">黄金</div><div class="asset-code">518880 · 华安</div></div><div class="actual" data-actual="au">—</div></div><div class="control amount"><input data-amount="au" type="number" min="0" step="0.01" value="0" inputmode="decimal" aria-label="黄金ETF当前市值"></div><div class="control target"><input data-target="au" type="number" min="0" max="100" step="0.5" value="10" inputmode="decimal" aria-label="黄金ETF目标占比"><span class="suffix">%</span></div><div class="actual desktop-actual" data-actual-desktop="au">—</div></div>
- <div class="asset-row" data-id="mm"><div class="asset-identity"><div><div class="asset-title">货币基金</div><div class="asset-code">110006 · 易方达货币A</div></div><div class="actual" data-actual="mm">—</div></div><div class="control amount"><input data-amount="mm" type="number" min="0" step="0.01" value="0" inputmode="decimal" aria-label="货币基金当前市值"></div><div class="control target"><input data-target="mm" type="number" min="0" max="100" step="0.5" value="7.5" inputmode="decimal" aria-label="货币基金目标占比"><span class="suffix">%</span></div><div class="actual desktop-actual" data-actual-desktop="mm">—</div></div>
- <div class="asset-row" data-id="bd"><div class="asset-identity"><div><div class="asset-title">短债基金</div><div class="asset-code">004673 · 华夏短债C</div></div><div class="actual" data-actual="bd">—</div></div><div class="control amount"><input data-amount="bd" type="number" min="0" step="0.01" value="0" inputmode="decimal" aria-label="短债基金当前市值"></div><div class="control target"><input data-target="bd" type="number" min="0" max="100" step="0.5" value="7.5" inputmode="decimal" aria-label="短债基金目标占比"><span class="suffix">%</span></div><div class="actual desktop-actual" data-actual-desktop="bd">—</div></div>
- <div class="foot"><span>目标比例合计</span><strong id="target-sum">100%</strong></div>
-</section>
-<section class="panel" aria-labelledby="output-heading">
- <div class="panel-head mode-head"><h2 id="output-heading">02 / 本月配置建议</h2><div class="mode" role="group" aria-label="再平衡模式"><button id="mode-add" class="selected" type="button" aria-pressed="true">仅使用新增资金</button><button id="mode-all" type="button" aria-pressed="false">允许买卖再平衡</button></div></div>
- <div id="orders">
-  <div class="output-row" data-output="cn"><div><div class="output-name">沪深300</div><div class="output-code">510310</div></div><div class="order buy">—</div><div class="projected">—</div></div>
-  <div class="output-row" data-output="sp"><div><div class="output-name">标普500</div><div class="output-code">096001</div></div><div class="order buy">—</div><div class="projected">—</div></div>
-  <div class="output-row" data-output="nd"><div><div class="output-name">纳斯达克100</div><div class="output-code">021000</div></div><div class="order buy">—</div><div class="projected">—</div></div>
-  <div class="output-row" data-output="au"><div><div class="output-name">黄金</div><div class="output-code">518880</div></div><div class="order buy">—</div><div class="projected">—</div></div>
-  <div class="output-row" data-output="mm"><div><div class="output-name">货币基金</div><div class="output-code">110006</div></div><div class="order buy">—</div><div class="projected">—</div></div>
-  <div class="output-row" data-output="bd"><div><div class="output-name">短债基金</div><div class="output-code">004673</div></div><div class="order buy">—</div><div class="projected">—</div></div>
- </div>
- <div id="error" class="error" role="alert"></div>
- <div class="result-foot"><div class="left"><b id="result-label">建议投入合计</b><span id="result-detail">按目标缺口分配</span></div><strong id="result-amount" class="big">¥14,000</strong></div>
-</section>
+<svg class="icon-bank" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 7h9m5 0h4M3 17h3m5 0h10"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 5v6h-6M4 19v-6h6"/><path d="M5.4 8.5a7.2 7.2 0 0 1 12-3.1L20 8m-1.4 7.5a7.2 7.2 0 0 1-12 3.1L4 16"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5m0-9v.5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="m5 15 10-10 4 4L9 19l-5 1zM13 7l4 4"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5c3.5-1.2 6.2-.6 8 1.2 2-1.8 4.5-2.4 8-1.2v13c-3.5-1.2-6.2-.6-8 1.3-2-1.9-4.5-2.5-8-1.3zM12 7v12"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M8 3v5m8-5v5M4 11h16"/></symbol>
+</defs></svg>
+<a href="#main" class="skip">跳至正文</a>
+<header class="site-header"><div class="wrap head-inner">
+ <a class="brand" href="#main" aria-label="Allocation 首页"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>ALLOCATION</a>
+ <nav aria-label="主要导航"><a class="current" href="#overview">配置总览</a><a href="#markets">全球市场</a><a href="#rebalance">再平衡</a></nav>
+ <span class="currency">CNY <span>人民币</span></span>
+</div></header>
+<main class="wrap" id="main">
+ <section id="overview" aria-labelledby="title">
+  <div class="page-title"><div><h1 id="title">投资组合</h1></div>
+   <div class="asof"><svg class="ico"><use href="#i-calendar"/></svg><time id="today"></time></div></div>
+  <div class="overview-grid">
+   <section class="strategy-card" aria-labelledby="allocation-title">
+    <div class="card-head"><h2 id="allocation-title">目标配置</h2><button id="open-rationale" class="link-btn"><svg class="ico"><use href="#i-book"/></svg>配置依据</button></div>
+    <div class="allocation-body">
+     <div class="donut"><svg viewBox="0 0 200 200" aria-hidden="true" id="donut-svg"><circle cx="100" cy="100" r="81" fill="none" stroke="var(--ring-track)" stroke-width="12"/></svg><div class="donut-label"><div><b id="equity-num">75</b><span id="equity-unit">%</span></div><small>权益目标权重</small></div></div>
+     <ul id="asset-legend" class="asset-legend" aria-label="六只基金的目标比例"></ul>
+    </div>
+    <div class="strategy-foot"><span id="allocation-caption"></span></div>
+   </section>
+   <section class="capital-card" aria-labelledby="capital-title">
+    <div class="card-head"><label id="capital-title" for="budget">本期新增资金</label></div>
+    <div class="budget-field"><span class="yen">¥</span><input id="budget" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="14,000"><label for="budget" class="edit-icon" aria-label="编辑本期新增资金"><svg class="ico"><use href="#i-pencil"/></svg></label></div>
+    <dl class="capital-stats"><div><dt>当前持仓市值</dt><dd id="current-amount">¥0</dd></div><div><dt title="当前持仓市值与本期新增资金之和">投入后预计市值</dt><dd id="future-amount">¥14,000</dd></div></dl>
+    <a class="primary-btn" href="#rebalance"><svg class="ico"><use href="#i-sliders"/></svg>查看再平衡计划</a>
+   </section>
+  </div>
+ </section>
+
+ <section id="markets" class="section-gap" aria-labelledby="market-title">
+  <div class="section-head market-heading"><div><h2 id="market-title">全球市场</h2></div>
+   <div class="market-controls"><div id="periods" class="seg" role="group" aria-label="行情区间（交易日）"><button data-period="5" aria-pressed="false">5日</button><button data-period="20" aria-pressed="true">20日</button><button data-period="60" aria-pressed="false">60日</button><button data-period="180" aria-pressed="false">180日</button><button data-period="250" aria-pressed="false">250日</button></div><button class="icon-btn" id="refresh" aria-label="刷新市场行情" title="刷新市场行情"><svg class="ico"><use href="#i-refresh"/></svg></button></div>
+  </div>
+  <div class="market-panel">
+   <div class="market-main">
+    <div class="chart-column">
+     <div class="chart-name"><h3 id="selected-name">沪深300指数</h3><span class="ticker" id="selected-code">CSI 300</span></div>
+     <div class="quote-line"><div class="quote-primary"><span class="metric-label" id="period-label">近20个交易日涨跌幅</span><strong id="selected-change">—</strong></div><div class="quote-secondary"><span class="metric-label" id="level-label">最新点位</span><span class="level-detail" id="selected-level">—</span></div></div>
+     <div class="chart-legends"><span><i class="line-sample"></i><b id="line-name">沪深300指数</b></span><label class="bench"><input type="checkbox" id="benchmark" aria-label="显示标普500指数作比较" checked><i class="line-sample dash"></i>标普500指数 <small id="bench-day"></small></label></div>
+     <div class="chart-wrap" id="chart-wrap"><svg id="market-chart" viewBox="0 0 600 200" preserveAspectRatio="none" tabindex="0" role="img" aria-label="区间累计涨跌幅，左右键查看各交易日"></svg><div id="chart-tip" class="chart-tip" hidden></div></div>
+     <p class="chart-meta" id="chart-meta" aria-label="行情区间与数据状态"><span id="chart-range"></span><span id="chart-stamp"></span><span id="chart-origin"></span></p>
+    </div>
+    <div class="markets-list"><div class="list-heading"><span>市场与标的</span><span id="return-heading">20日涨跌幅</span></div><div id="region-rows" role="group" aria-label="选择图表市场"></div></div>
+   </div>
+   <div class="market-bottom"><div class="fx-block"><span>美元兑离岸人民币 <span class="fx-code">USD/CNH</span></span><b id="fx-value">—</b><span class="fx-perf"><span id="fx-period"></span> <strong id="fx-change">—</strong></span></div><span class="data-state" id="data-status" role="status"></span></div>
+  </div>
+  <div class="data-caption"><button class="link-btn" id="open-method"><svg class="ico"><use href="#i-info"/></svg>行情口径与来源</button></div>
+ </section>
+
+ <section id="rebalance" class="section-gap" aria-labelledby="plan-title">
+  <div class="section-head"><div><h2 id="plan-title">再平衡计划</h2></div><button class="link-btn" id="reset-target"><svg class="ico"><use href="#i-refresh"/></svg>恢复默认权重</button></div>
+  <div class="plan-panel">
+   <div class="plan-toolbar"><div class="seg mode" role="group" aria-label="再平衡方式"><button data-mode="add" aria-pressed="true">只用新增资金</button><button data-mode="all" aria-pressed="false">允许调减持仓</button></div><span id="plan-mode-note">按低配金额分配</span></div>
+   <div class="plan-head" aria-hidden="true"><span>基金名称</span><span>持仓市值（元）</span><span>目标权重</span><span>当前权重</span><span>计划调整金额</span><span>调整后权重</span></div>
+   <div id="plan-rows"></div>
+   <div class="plan-total"><span>目标权重合计 <b id="target-sum">100%</b></span><span id="cash-account"></span></div>
+   <div id="plan-error" role="alert" hidden></div>
+  </div>
+  <span id="announcer" class="sr-only" role="status"></span>
+ </section>
 </main>
+<footer class="site-foot wrap"><span class="footer-brand">ALLOCATION</span><span>个人资产配置工作台</span></footer>
+<dialog id="rationale" aria-labelledby="r-title"><div class="modal-head"><div><p class="overline">2026 年 11 月 30 日复核</p><h2 id="r-title">配置依据</h2></div><button class="icon-btn close-dialog" aria-label="关闭配置依据"><svg class="ico"><use href="#i-close"/></svg></button></div>
+ <div class="modal-body">
+  <p class="modal-intro">原方案与本页默认方案的权益权重均为 75%。在其余 25% 中，黄金由 10% 降至 5%，货币基金由 7.5% 降至 5%，短债基金由 7.5% 升至 15%。</p>
+  <h3>配置权重与风险敞口</h3>
+  <table class="weights-table"><thead><tr><th scope="col">基金</th><th scope="col">原方案</th><th scope="col">默认方案</th><th scope="col">配置作用与主要风险</th></tr></thead><tbody id="weight-history"></tbody></table>
+  <p>短债增配提高了组合对人民币短期债券的敞口，同时减少黄金的分散作用和货币基金的流动性配置。短债净值受利率和信用利差影响。两套方案的相对表现取决于这三类资产的实际收益。</p>
+  <h3>组合压力测试</h3>
+  <div class="stress"><div><small>组合情景损益率</small><strong id="stress">−22.5%</strong></div><p>假设三只权益基金均下跌 30%，黄金、货币、短债和汇率均不变。按页面当前目标权重，每 10 万元的估算损失为 <b id="stress-amount">22,500 元</b>。默认方案与原方案在这一情景下的损失相同。</p></div>
+  <p>默认组合有 45% 配置于两只美股基金。假设这部分资产全部以美元计价且无对冲，美元兑人民币下跌 10%、其余价格不变，仅这项汇率变化就会使组合人民币市值下降约 4.5%。</p>
+  <h3>适用期限与定投纪律</h3><p>默认权重按十年以上投资期限、中等偏上的风险承受能力设定。可投资金额应先扣除应急储备及未来三至五年的已知支出。另有股票持仓时，应合并评估整体权益敞口。</p>
+  <p>日常可按目标权重定投，每季查看实际权重。出现偏离时，“只用新增资金”按各基金相对目标市值的缺口分配本期投入。只有选择“允许调减持仓”，计划才会列出需要卖出或赎回的金额。</p>
+  <div class="source-links"><a href="https://doi.org/10.1093/rfs/hhab136" target="_blank" rel="noopener noreferrer">Catherine（2022）· 劳动收入风险与资产配置</a><a href="https://www.spglobal.com/spdji/en/education/article/sp-500-equal-weight-index-faq/" target="_blank" rel="noopener noreferrer">标普道琼斯 · 等权指数编制</a><a href="https://www.ecb.europa.eu/press/financial-stability-publications/fsr/pdf/ecb.fsr202505~0cde5244f6.en.pdf" target="_blank" rel="noopener noreferrer">欧洲央行 · 黄金与市场风险</a><a href="https://accountquery.chinaamc.com/fund/004673/index.shtml" target="_blank" rel="noopener noreferrer">华夏基金 · 短债基金资料</a><a href="https://investor.vanguard.com/investor-resources-education/portfolio-management/rebalancing-your-portfolio" target="_blank" rel="noopener noreferrer">Vanguard · 组合再平衡</a></div>
+ </div></dialog>
+<dialog id="method" aria-labelledby="m-title"><div class="modal-head"><div><h2 id="m-title">行情口径与来源</h2></div><button class="icon-btn close-dialog" aria-label="关闭行情说明"><svg class="ico"><use href="#i-close"/></svg></button></div>
+ <div class="modal-body"><h3>区间涨跌幅</h3><p>以区间起点为 0%，曲线上各日的累计涨跌幅按（当日报价 ÷ 起点报价 − 1）× 100% 计算。5、20、60、180、250 日均指交易日，计算 N 日涨跌幅需要 N+1 个有效日线报价。红色表示上涨，绿色表示下跌，持平以灰色显示。</p>
+ <p>实线为所选标的，虚线为市值加权的标普500指数。两条曲线各自从该市场的区间起点开始，按交易日序号对齐。两地休市安排可能不同，触摸曲线或使用左右方向键可查看各自的日期。</p>
+ <h3>指数点位、ETF 市价与汇率</h3><p>股指均采用价格指数，斯托克欧洲600指数以欧元计价。标普500等权重 ETF（RSP）采用美国市场未复权的美元成交价格，作为等权重美股的行情参考。图中未计入分红再投资、交易费用及折算人民币的汇率影响。持有的两只 QDII 基金（096001、021000）的业绩应按其自身净值及分红计算。</p>
+ <p>美元兑离岸人民币（USD/CNH）表示每 1 美元可兑换的离岸人民币金额。该汇率上涨表示美元相对离岸人民币升值。汇率区间按数据源的 UTC 日线计算。</p>
+ <h3>报价时间与刷新状态</h3><p>打开页面时请求最新可用报价，页面可见时每五分钟刷新。图下日期为实际行情区间，报价时间采用市场当地时间。仅有日线时显示“日线报价”。盘中报价可能延迟，最近一笔价格也可能随交易继续变动。</p>
+ <p>“联网核对”表示本次取得并核对了行情数据。行情面板底部的北京时间为本次请求完成时间。网络受限时使用本地缓存或内置快照。报价距市场当地日期超过五个自然日时标注“报价较早”。历史数据不足时，相应区间显示“—”。</p>
+ <h3>各标的数据来源</h3>
+ <div id="source-table" class="source-table"></div>
+ <div class="source-links"><a href="https://gu.qq.com/" target="_blank" rel="noopener noreferrer">腾讯财经 · 日线与报价</a><a href="https://invest.cnyes.com/INDEX/GI/NKY" target="_blank" rel="noopener noreferrer">钜亨网 · 海外指数</a><a href="https://stoxx.com/index/sxxp/" target="_blank" rel="noopener noreferrer">STOXX · 欧洲600价格指数</a><a href="https://indexes.nikkei.co.jp/en/nkave/archives/data" target="_blank" rel="noopener noreferrer">日经指数 · 历史收盘</a><a href="https://wallstreetcn.com/markets" target="_blank" rel="noopener noreferrer">华尔街见闻 · 指数与汇率</a><a href="https://www.invesco.com/us/en/financial-products/etfs/invesco-sp-500-equal-weight-etf.html" target="_blank" rel="noopener noreferrer">Invesco · RSP</a><a href="https://www.dcfund.com.cn/home/working/download/202506/271650487hxk.pdf" target="_blank" rel="noopener noreferrer">大成 · 096001 产品资料</a><a href="https://www.nffund.com/main/jjcp/fundproduct/021000.shtml" target="_blank" rel="noopener noreferrer">南方 · 021000 产品资料</a></div>
+ </div></dialog>
+<noscript>请启用 JavaScript，以计算配置金额和查看市场行情。</noscript>
+<script id="history-data" type="application/json">{"cn":{"source":"腾讯财经","fetched":1796027368479,"quoteTime":"16:14","bars":[["2025-04-23",3786.88],["2025-04-24",3784.36],["2025-04-25",3786.99],["2025-04-28",3781.62],["2025-04-29",3775.08],["2025-04-30",3770.57],["2025-05-06",3808.54],["2025-05-07",3831.63],["2025-05-08",3852.9],["2025-05-09",3846.16],["2025-05-12",3890.61],["2025-05-13",3896.26],["2025-05-14",3943.21],["2025-05-15",3907.2],["2025-05-16",3889.09],["2025-05-19",3877.15],["2025-05-20",3898.17],["2025-05-21",3916.38],["2025-05-22",3913.87],["2025-05-23",3882.27],["2025-05-26",3860.11],["2025-05-27",3839.4],["2025-05-28",3836.24],["2025-05-29",3858.7],["2025-05-30",3840.23],["2025-06-03",3852.01],["2025-06-04",3868.74],["2025-06-05",3877.56],["2025-06-06",3873.98],["2025-06-09",3885.25],["2025-06-10",3865.47],["2025-06-11",3894.63],["2025-06-12",3892.2],["2025-06-13",3864.18],["2025-06-16",3873.8],["2025-06-17",3870.38],["2025-06-18",3874.97],["2025-06-19",3843.09],["2025-06-20",3846.64],["2025-06-23",3857.9],["2025-06-24",3904.03],["2025-06-25",3960.07],["2025-06-26",3946.02],["2025-06-27",3921.76],["2025-06-30",3936.08],["2025-07-01",3942.76],["2025-07-02",3943.68],["2025-07-03",3968.07],["2025-07-04",3982.2],["2025-07-07",3965.17],["2025-07-08",3998.45],["2025-07-09",3991.4],["2025-07-10",4010.02],["2025-07-11",4014.81],["2025-07-14",4017.67],["2025-07-15",4019.06],["2025-07-16",4007.2],["2025-07-17",4034.49],["2025-07-18",4058.55],["2025-07-21",4085.61],["2025-07-22",4118.96],["2025-07-23",4119.77],["2025-07-24",4149.04],["2025-07-25",4127.16],["2025-07-28",4135.82],["2025-07-29",4152.02],["2025-07-30",4151.24],["2025-07-31",4075.59],["2025-08-01",4054.93],["2025-08-04",4070.7],["2025-08-05",4103.45],["2025-08-06",4113.49],["2025-08-07",4114.67],["2025-08-08",4104.97],["2025-08-11",4122.51],["2025-08-12",4143.83],["2025-08-13",4176.58],["2025-08-14",4173.31],["2025-08-15",4202.35],["2025-08-18",4239.41],["2025-08-19",4223.37],["2025-08-20",4271.4],["2025-08-21",4288.07],["2025-08-22",4378.0],["2025-08-25",4469.22],["2025-08-26",4452.59],["2025-08-27",4386.13],["2025-08-28",4463.78],["2025-08-29",4496.76],["2025-09-01",4523.71],["2025-09-02",4490.45],["2025-09-03",4459.83],["2025-09-04",4365.21],["2025-09-05",4460.32],["2025-09-08",4467.57],["2025-09-09",4436.26],["2025-09-10",4445.36],["2025-09-11",4548.03],["2025-09-12",4522.0],["2025-09-15",4533.06],["2025-09-16",4523.34],["2025-09-17",4551.02],["2025-09-18",4498.11],["2025-09-19",4501.92],["2025-09-22",4522.61],["2025-09-23",4519.78],["2025-09-24",4566.07],["2025-09-25",4593.49],["2025-09-26",4550.05],["2025-09-29",4620.05],["2025-09-30",4640.69],["2025-10-09",4709.48],["2025-10-10",4616.83],["2025-10-13",4593.98],["2025-10-14",4539.06],["2025-10-15",4606.29],["2025-10-16",4618.42],["2025-10-17",4514.23],["2025-10-20",4538.22],["2025-10-21",4607.87],["2025-10-22",4592.57],["2025-10-23",4606.34],["2025-10-24",4660.68],["2025-10-27",4716.02],["2025-10-28",4691.97],["2025-10-29",4747.84],["2025-10-30",4709.91],["2025-10-31",4640.67],["2025-11-03",4653.4],["2025-11-04",4618.7],["2025-11-05",4627.26],["2025-11-06",4693.4],["2025-11-07",4678.79],["2025-11-10",4695.05],["2025-11-11",4652.17],["2025-11-12",4645.91],["2025-11-13",4702.07],["2025-11-14",4628.14],["2025-11-17",4598.05],["2025-11-18",4568.19],["2025-11-19",4588.29],["2025-11-20",4564.95],["2025-11-21",4453.61],["2025-11-24",4448.05],["2025-11-25",4490.4],["2025-11-26",4517.63],["2025-11-27",4515.4],["2025-11-28",4526.66],["2025-12-01",4576.49],["2025-12-02",4554.33],["2025-12-03",4531.05],["2025-12-04",4546.57],["2025-12-05",4584.54],["2025-12-08",4621.75],["2025-12-09",4598.22],["2025-12-10",4591.83],["2025-12-11",4552.18],["2025-12-12",4580.95],["2025-12-15",4552.06],["2025-12-16",4497.55],["2025-12-17",4579.88],["2025-12-18",4552.79],["2025-12-19",4568.18],["2025-12-22",4611.62],["2025-12-23",4620.73],["2025-12-24",4634.06],["2025-12-25",4642.54],["2025-12-26",4657.24],["2025-12-29",4639.37],["2025-12-30",4651.28],["2025-12-31",4629.94],["2026-01-05",4717.75],["2026-01-06",4790.69],["2026-01-07",4776.67],["2026-01-08",4737.65],["2026-01-09",4758.92],["2026-01-12",4789.92],["2026-01-13",4761.03],["2026-01-14",4741.93],["2026-01-15",4751.43],["2026-01-16",4731.87],["2026-01-19",4734.46],["2026-01-20",4718.88],["2026-01-21",4723.07],["2026-01-22",4723.71],["2026-01-23",4702.5],["2026-01-26",4706.96],["2026-01-27",4705.69],["2026-01-28",4717.99],["2026-01-29",4753.87],["2026-01-30",4706.34],["2026-02-02",4605.98],["2026-02-03",4660.11],["2026-02-04",4698.68],["2026-02-05",4670.42],["2026-02-06",4643.6],["2026-02-09",4719.06],["2026-02-10",4724.3],["2026-02-11",4713.82],["2026-02-12",4719.58],["2026-02-13",4660.41],["2026-02-24",4707.54],["2026-02-25",4735.89],["2026-02-26",4726.87],["2026-02-27",4710.65],["2026-03-02",4728.67],["2026-03-03",4655.9],["2026-03-04",4602.62],["2026-03-05",4647.69],["2026-03-06",4660.44],["2026-03-09",4615.46],["2026-03-10",4674.76],["2026-03-11",4704.5],["2026-03-12",4687.56],["2026-03-13",4669.14],["2026-03-16",4671.56],["2026-03-17",4637.44],["2026-03-18",4658.33],["2026-03-19",4583.25],["2026-03-20",4567.02],["2026-03-23",4418.0],["2026-03-24",4474.72],["2026-03-25",4537.47],["2026-03-26",4477.53],["2026-03-27",4502.57],["2026-03-30",4491.95],["2026-03-31",4450.05],["2026-04-01",4526.07],["2026-04-02",4478.91],["2026-04-03",4440.79],["2026-04-07",4440.62],["2026-04-08",4595.56],["2026-04-09",4566.22],["2026-04-10",4636.57],["2026-04-13",4646.15],["2026-04-14",4701.28],["2026-04-15",4685.25],["2026-04-16",4736.61],["2026-04-17",4728.67],["2026-04-20",4757.44],["2026-04-21",4768.0],["2026-04-22",4799.63],["2026-04-23",4786.33],["2026-04-24",4769.37],["2026-04-27",4770.95],["2026-04-28",4758.21],["2026-04-29",4810.35],["2026-04-30",4807.31],["2026-05-06",4877.09],["2026-05-07",4900.51],["2026-05-08",4871.91],["2026-05-11",4951.84],["2026-05-12",4948.05],["2026-05-13",4998.34],["2026-05-14",4914.6],["2026-05-15",4859.59],["2026-05-18",4833.52],["2026-05-19",4852.88],["2026-05-20",4850.7],["2026-05-21",4783.1],["2026-05-22",4845.1],["2026-05-25",4921.6],["2026-05-26",4947.85],["2026-05-27",4908.17],["2026-05-28",4914.21],["2026-05-29",4892.12],["2026-06-01",4844.26],["2026-06-02",4914.56],["2026-06-03",4938.81],["2026-06-04",4904.75],["2026-06-05",4816.92],["2026-06-08",4713.64],["2026-06-09",4801.81],["2026-06-10",4748.59],["2026-06-11",4722.41],["2026-06-12",4777.32],["2026-06-15",4891.71],["2026-06-16",4884.23],["2026-06-17",4931.39],["2026-06-18",4941.6],["2026-06-22",5059.66],["2026-06-23",4919.39],["2026-06-24",4943.02],["2026-06-25",5020.1],["2026-06-26",4868.22],["2026-06-29",4926.92],["2026-06-30",4979.43],["2026-07-01",4958.98],["2026-07-02",4812.3],["2026-07-03",4842.17],["2026-07-06",4842.0],["2026-07-07",4792.26],["2026-07-08",4755.53],["2026-07-09",4876.31],["2026-07-10",4780.79],["2026-07-13",4695.38],["2026-07-14",4796.5],["2026-07-15",4786.78],["2026-07-16",4698.43],["2026-07-17",4529.1],["2026-07-20",4598.32],["2026-07-21",4739.23],["2026-07-22",4717.24],["2026-07-23",4728.0],["2026-07-24",4649.19],["2026-07-27",4702.43],["2026-07-28",4569.52],["2026-07-29",4600.26],["2026-07-30",4549.72],["2026-07-31",4588.2],["2026-08-03",4543.18],["2026-08-04",4600.93],["2026-08-05",4658.15],["2026-08-06",4651.31],["2026-08-07",4694.44],["2026-08-10",4702.02],["2026-08-11",4663.79],["2026-08-12",4690.92],["2026-08-13",4663.95],["2026-08-14",4665.88],["2026-08-17",4741.1],["2026-08-18",4725.81],["2026-08-19",4588.7],["2026-08-20",4592.75],["2026-08-21",4618.9],["2026-08-24",4563.13],["2026-08-25",4552.03],["2026-08-26",4590.79],["2026-08-27",4630.28],["2026-08-28",4609.18],["2026-08-31",4625.09],["2026-09-01",4611.44],["2026-09-02",4547.96],["2026-09-03",4552.58],["2026-09-04",4548.05],["2026-09-07",4575.02],["2026-09-08",4558.74],["2026-09-09",4572.6],["2026-09-10",4548.39],["2026-09-11",4510.16],["2026-09-14",4480.08],["2026-09-15",4450.04],["2026-09-16",4480.27],["2026-09-17",4460.16],["2026-09-18",4507.39],["2026-09-21",4539.57],["2026-09-22",4544.59],["2026-09-23",4517.28],["2026-09-24",4439.14],["2026-09-28",4340.76],["2026-09-29",4345.21],["2026-09-30",4357.62],["2026-10-08",4310.28],["2026-10-09",4317.25],["2026-10-12",4287.98],["2026-10-13",4275.68],["2026-10-14",4217.68],["2026-10-15",4166.01],["2026-10-16",4170.61],["2026-10-19",4174.53],["2026-10-20",4152.11],["2026-10-21",4111.93],["2026-10-22",4036.3],["2026-10-23",4105.33],["2026-10-26",4103.54],["2026-10-27",4049.55],["2026-10-28",4083.87],["2026-10-29",4041.84],["2026-10-30",3985.5],["2026-11-02",4016.92],["2026-11-03",4008.87],["2026-11-04",4101.34],["2026-11-05",4113.41],["2026-11-06",4054.28],["2026-11-09",4056.11],["2026-11-10",4059.11],["2026-11-11",4075.71],["2026-11-12",4043.93],["2026-11-13",4016.29],["2026-11-16",3979.8],["2026-11-17",3976.46],["2026-11-18",3983.77],["2026-11-19",3984.84],["2026-11-20",3954.57],["2026-11-23",3958.29],["2026-11-24",3963.82],["2026-11-25",3898.24],["2026-11-26",3900.55],["2026-11-27",4063.06],["2026-11-30",4114.32]]},"rsp":{"source":"腾讯财经","fetched":1796027368481,"quoteTime":"13:00","bars":[["2025-05-12",177.3],["2025-05-13",177.7],["2025-05-14",176.63],["2025-05-15",178.24],["2025-05-16",179.99],["2025-05-19",179.97],["2025-05-20",179.5],["2025-05-21",175.59],["2025-05-22",175.03],["2025-05-23",174.33],["2025-05-27",177.58],["2025-05-28",176.07],["2025-05-29",176.5],["2025-05-30",176.43],["2025-06-02",176.57],["2025-06-03",178.04],["2025-06-04",177.64],["2025-06-05",177.16],["2025-06-06",178.69],["2025-06-09",178.72],["2025-06-10",179.61],["2025-06-11",179.1],["2025-06-12",179.52],["2025-06-13",177.35],["2025-06-16",179.06],["2025-06-17",177.34],["2025-06-18",177.36],["2025-06-20",177.65],["2025-06-23",178.49],["2025-06-24",180.18],["2025-06-25",178.88],["2025-06-26",180.23],["2025-06-27",180.89],["2025-06-30",181.74],["2025-07-01",183.87],["2025-07-02",184.29],["2025-07-03",185.18],["2025-07-07",183.7],["2025-07-08",184.16],["2025-07-09",184.71],["2025-07-10",185.78],["2025-07-11",184.42],["2025-07-14",184.61],["2025-07-15",182.05],["2025-07-16",182.76],["2025-07-17",184.25],["2025-07-18",184.18],["2025-07-21",183.55],["2025-07-22",185.89],["2025-07-23",187.43],["2025-07-24",186.83],["2025-07-25",187.73],["2025-07-28",186.62],["2025-07-29",186.53],["2025-07-30",185.32],["2025-07-31",183.63],["2025-08-01",181.56],["2025-08-04",183.78],["2025-08-05",183.27],["2025-08-06",182.86],["2025-08-07",182.75],["2025-08-08",183.08],["2025-08-11",182.58],["2025-08-12",184.9],["2025-08-13",187.54],["2025-08-14",186.32],["2025-08-15",185.86],["2025-08-18",185.82],["2025-08-19",186.69],["2025-08-20",186.52],["2025-08-21",185.87],["2025-08-22",189.49],["2025-08-25",188.04],["2025-08-26",188.17],["2025-08-27",188.85],["2025-08-28",188.76],["2025-08-29",188.62],["2025-09-02",187.13],["2025-09-03",186.84],["2025-09-04",188.22],["2025-09-05",188.44],["2025-09-08",188.29],["2025-09-09",187.71],["2025-09-10",187.52],["2025-09-11",190.33],["2025-09-12",188.96],["2025-09-15",188.63],["2025-09-16",188.13],["2025-09-17",188.31],["2025-09-18",189.54],["2025-09-19",189.21],["2025-09-22",188.48],["2025-09-23",188.71],["2025-09-24",188.27],["2025-09-25",186.72],["2025-09-26",188.57],["2025-09-29",189.2],["2025-09-30",189.7],["2025-10-01",190.13],["2025-10-02",190.58],["2025-10-03",191.25],["2025-10-06",191.19],["2025-10-07",190.35],["2025-10-08",190.97],["2025-10-09",189.39],["2025-10-10",185.12],["2025-10-13",186.92],["2025-10-14",188.47],["2025-10-15",188.85],["2025-10-16",187.06],["2025-10-17",188.01],["2025-10-20",189.89],["2025-10-21",190.76],["2025-10-22",189.84],["2025-10-23",190.74],["2025-10-24",191.26],["2025-10-27",192.11],["2025-10-28",190.46],["2025-10-29",188.33],["2025-10-30",187.52],["2025-10-31",187.93],["2025-11-03",187.47],["2025-11-04",186.23],["2025-11-05",187.32],["2025-11-06",186.0],["2025-11-07",187.56],["2025-11-10",188.64],["2025-11-11",189.73],["2025-11-12",190.18],["2025-11-13",188.03],["2025-11-14",187.34],["2025-11-17",184.88],["2025-11-18",184.99],["2025-11-19",184.43],["2025-11-20",182.18],["2025-11-21",185.76],["2025-11-24",186.53],["2025-11-25",189.18],["2025-11-26",190.5],["2025-11-28",191.53],["2025-12-01",190.22],["2025-12-02",190.04],["2025-12-03",191.49],["2025-12-04",191.55],["2025-12-05",192.0],["2025-12-08",190.85],["2025-12-09",190.49],["2025-12-10",193.17],["2025-12-11",194.73],["2025-12-12",193.41],["2025-12-15",193.65],["2025-12-16",192.29],["2025-12-17",191.77],["2025-12-18",192.18],["2025-12-19",192.88],["2025-12-22",193.54],["2025-12-23",193.09],["2025-12-24",193.79],["2025-12-26",193.84],["2025-12-29",193.52],["2025-12-30",193.21],["2025-12-31",191.56],["2026-01-02",192.86],["2026-01-05",194.65],["2026-01-06",197.0],["2026-01-07",194.79],["2026-01-08",196.46],["2026-01-09",197.6],["2026-01-12",197.78],["2026-01-13",197.78],["2026-01-14",198.68],["2026-01-15",199.56],["2026-01-16",199.05],["2026-01-20",196.08],["2026-01-21",199.4],["2026-01-22",199.66],["2026-01-23",198.77],["2026-01-26",199.24],["2026-01-27",198.93],["2026-01-28",198.26],["2026-01-29",198.52],["2026-01-30",198.08],["2026-02-02",199.1],["2026-02-03",198.57],["2026-02-04",200.3],["2026-02-05",198.56],["2026-02-06",202.26],["2026-02-09",202.38],["2026-02-10",203.1],["2026-02-11",203.46],["2026-02-12",200.79],["2026-02-13",202.87],["2026-02-17",202.52],["2026-02-18",203.57],["2026-02-19",203.14],["2026-02-20",204.09],["2026-02-23",201.85],["2026-02-24",203.46],["2026-02-25",203.58],["2026-02-26",204.73],["2026-02-27",204.97],["2026-03-02",204.59],["2026-03-03",202.08],["2026-03-04",202.89],["2026-03-05",200.54],["2026-03-06",198.15],["2026-03-09",198.71],["2026-03-10",197.22],["2026-03-11",196.57],["2026-03-12",193.53],["2026-03-13",193.52],["2026-03-16",194.96],["2026-03-17",196.05],["2026-03-18",193.47],["2026-03-19",193.32],["2026-03-20",190.48],["2026-03-23",191.69],["2026-03-24",191.92],["2026-03-25",192.85],["2026-03-26",191.08],["2026-03-27",188.46],["2026-03-30",188.07],["2026-03-31",191.92],["2026-04-01",192.54],["2026-04-02",193.09],["2026-04-06",193.92],["2026-04-07",193.49],["2026-04-08",197.96],["2026-04-09",198.08],["2026-04-10",196.65],["2026-04-13",198.83],["2026-04-14",199.66],["2026-04-15",199.73],["2026-04-16",200.64],["2026-04-17",203.16],["2026-04-20",203.8],["2026-04-21",202.55],["2026-04-22",202.46],["2026-04-23",202.45],["2026-04-24",202.03],["2026-04-27",201.79],["2026-04-28",200.76],["2026-04-29",200.41],["2026-04-30",203.44],["2026-05-01",202.82],["2026-05-04",201.64],["2026-05-05",203.24],["2026-05-06",204.85],["2026-05-07",203.54],["2026-05-08",204.1],["2026-05-11",203.99],["2026-05-12",203.81],["2026-05-13",202.92],["2026-05-14",203.66],["2026-05-15",201.56],["2026-05-18",202.8],["2026-05-19",201.62],["2026-05-20",203.83],["2026-05-21",204.71],["2026-05-22",206.58],["2026-05-26",207.64],["2026-05-27",207.49],["2026-05-28",208.25],["2026-05-29",208.83],["2026-06-01",209.21],["2026-06-02",210.04],["2026-06-03",209.25],["2026-06-04",210.83],["2026-06-05",207.83],["2026-06-08",207.61],["2026-06-09",209.19],["2026-06-10",206.53],["2026-06-11",209.75],["2026-06-12",211.65],["2026-06-15",212.88],["2026-06-16",212.17],["2026-06-17",208.99],["2026-06-18",209.96],["2026-06-22",209.61],["2026-06-23",208.89],["2026-06-24",210.38],["2026-06-25",211.75],["2026-06-26",210.31],["2026-06-29",213.05],["2026-06-30",212.77],["2026-07-01",213.41],["2026-07-02",214.91],["2026-07-06",215.0],["2026-07-07",214.73],["2026-07-08",212.2],["2026-07-09",213.5],["2026-07-10",214.3],["2026-07-13",214.23],["2026-07-14",213.45],["2026-07-15",212.97],["2026-07-16",215.06],["2026-07-17",213.37],["2026-07-20",212.42],["2026-07-21",212.76],["2026-07-22",212.7],["2026-07-23",211.92],["2026-07-24",213.57],["2026-07-27",215.18],["2026-07-28",217.69],["2026-07-29",215.73],["2026-07-30",215.38],["2026-07-31",215.01],["2026-08-03",217.11],["2026-08-04",220.23],["2026-08-05",219.73],["2026-08-06",218.58],["2026-08-07",220.09],["2026-08-10",220.22],["2026-08-11",220.69],["2026-08-12",221.08],["2026-08-13",222.73],["2026-08-14",222.77],["2026-08-17",220.79],["2026-08-18",219.79],["2026-08-19",222.07],["2026-08-20",220.28],["2026-08-21",221.67],["2026-08-24",221.93],["2026-08-25",221.77],["2026-08-26",222.11],["2026-08-27",221.45],["2026-08-28",220.69],["2026-08-31",219.39],["2026-09-01",217.59],["2026-09-02",218.6],["2026-09-03",220.05],["2026-09-04",219.0],["2026-09-08",216.73],["2026-09-09",214.64],["2026-09-10",213.17],["2026-09-11",214.87],["2026-09-14",215.01],["2026-09-15",213.96],["2026-09-16",212.28],["2026-09-17",213.31],["2026-09-18",212.29],["2026-09-21",212.68],["2026-09-22",212.8],["2026-09-23",211.31],["2026-09-24",210.26],["2026-09-25",211.11],["2026-09-28",209.74],["2026-09-29",209.5],["2026-09-30",208.02],["2026-10-01",209.0],["2026-10-02",209.73],["2026-10-05",211.12],["2026-10-06",212.33],["2026-10-07",210.6],["2026-10-08",211.87],["2026-10-09",213.04],["2026-10-12",213.19],["2026-10-13",213.3],["2026-10-14",212.09],["2026-10-15",215.0],["2026-10-16",214.09],["2026-10-19",213.4],["2026-10-20",215.86],["2026-10-21",216.64],["2026-10-22",218.22],["2026-10-23",216.54],["2026-10-26",217.29],["2026-10-27",217.52],["2026-10-28",217.43],["2026-10-29",220.04],["2026-10-30",218.31],["2026-11-02",219.98],["2026-11-03",219.26],["2026-11-04",223.33],["2026-11-05",216.87],["2026-11-06",216.05],["2026-11-09",220.95],["2026-11-10",220.88],["2026-11-11",222.65],["2026-11-12",220.72],["2026-11-13",221.16],["2026-11-16",218.93],["2026-11-17",215.76],["2026-11-18",215.43],["2026-11-19",211.63],["2026-11-20",207.44],["2026-11-23",212.82],["2026-11-24",213.96],["2026-11-25",215.74],["2026-11-27",218.38]]},"ndx":{"source":"腾讯财经","fetched":1796027368270,"quoteTime":"","bars":[["2025-05-12",20868.15],["2025-05-13",21197.7],["2025-05-14",21319.21],["2025-05-15",21335.82],["2025-05-16",21427.94],["2025-05-19",21447.05],["2025-05-20",21367.37],["2025-05-21",21080.36],["2025-05-22",21112.47],["2025-05-23",20915.65],["2025-05-27",21414.99],["2025-05-28",21318.17],["2025-05-29",21363.95],["2025-05-30",21340.99],["2025-06-02",21491.75],["2025-06-03",21662.58],["2025-06-04",21721.92],["2025-06-05",21547.43],["2025-06-06",21761.79],["2025-06-09",21797.87],["2025-06-10",21941.92],["2025-06-11",21860.8],["2025-06-12",21913.32],["2025-06-13",21631.04],["2025-06-16",21937.57],["2025-06-17",21719.08],["2025-06-18",21719.69],["2025-06-20",21626.39],["2025-06-23",21856.33],["2025-06-24",22190.52],["2025-06-25",22237.74],["2025-06-26",22447.29],["2025-06-27",22534.2],["2025-06-30",22679.01],["2025-07-01",22478.14],["2025-07-02",22641.89],["2025-07-03",22866.97],["2025-07-07",22685.57],["2025-07-08",22702.25],["2025-07-09",22864.91],["2025-07-10",22829.26],["2025-07-11",22780.6],["2025-07-14",22855.63],["2025-07-15",22884.59],["2025-07-16",22907.97],["2025-07-17",23081.05],["2025-07-18",23065.47],["2025-07-21",23180.06],["2025-07-22",23063.58],["2025-07-23",23162.41],["2025-07-24",23219.86],["2025-07-25",23272.25],["2025-07-28",23356.27],["2025-07-29",23308.3],["2025-07-30",23345.41],["2025-07-31",23218.12],["2025-08-01",22763.31],["2025-08-04",23188.61],["2025-08-05",23018.56],["2025-08-06",23315.04],["2025-08-07",23389.53],["2025-08-08",23611.27],["2025-08-11",23526.63],["2025-08-12",23839.2],["2025-08-13",23849.04],["2025-08-14",23832.44],["2025-08-15",23712.07],["2025-08-18",23713.76],["2025-08-19",23384.77],["2025-08-20",23249.57],["2025-08-21",23142.58],["2025-08-22",23498.12],["2025-08-25",23425.6],["2025-08-26",23525.29],["2025-08-27",23565.85],["2025-08-28",23703.45],["2025-08-29",23415.42],["2025-09-02",23231.11],["2025-09-03",23414.84],["2025-09-04",23633.01],["2025-09-05",23652.44],["2025-09-08",23762.3],["2025-09-09",23839.8],["2025-09-10",23849.27],["2025-09-11",23992.56],["2025-09-12",24092.19],["2025-09-15",24293.78],["2025-09-16",24274.25],["2025-09-17",24223.69],["2025-09-18",24454.89],["2025-09-19",24626.25],["2025-09-22",24761.07],["2025-09-23",24580.17],["2025-09-24",24503.57],["2025-09-25",24397.31],["2025-09-26",24503.85],["2025-09-29",24611.35],["2025-09-30",24679.99],["2025-10-01",24800.86],["2025-10-02",24892.76],["2025-10-03",24785.52],["2025-10-06",24978.56],["2025-10-07",24840.23],["2025-10-08",25136.62],["2025-10-09",25098.18],["2025-10-10",24221.75],["2025-10-13",24750.25],["2025-10-14",24579.32],["2025-10-15",24745.36],["2025-10-16",24657.24],["2025-10-17",24817.95],["2025-10-20",25141.02],["2025-10-21",25127.13],["2025-10-22",24879.0],["2025-10-23",25097.42],["2025-10-24",25358.16],["2025-10-27",25821.55],["2025-10-28",26012.16],["2025-10-29",26119.85],["2025-10-30",25734.81],["2025-10-31",25858.13],["2025-11-03",25972.94],["2025-11-04",25435.7],["2025-11-05",25620.03],["2025-11-06",25130.04],["2025-11-07",25059.81],["2025-11-10",25611.74],["2025-11-11",25533.49],["2025-11-12",25517.33],["2025-11-13",24993.46],["2025-11-14",25008.24],["2025-11-17",24799.92],["2025-11-18",24503.1],["2025-11-19",24640.52],["2025-11-20",24054.38],["2025-11-21",24239.57],["2025-11-24",24873.85],["2025-11-25",25018.36],["2025-11-26",25236.94],["2025-11-28",25434.89],["2025-12-01",25342.85],["2025-12-02",25555.86],["2025-12-03",25606.54],["2025-12-04",25581.7],["2025-12-05",25692.05],["2025-12-08",25627.95],["2025-12-09",25668.69],["2025-12-10",25776.44],["2025-12-11",25686.68],["2025-12-12",25196.73],["2025-12-15",25067.26],["2025-12-16",25132.94],["2025-12-17",24647.61],["2025-12-18",25019.37],["2025-12-19",25346.18],["2025-12-22",25461.7],["2025-12-23",25587.83],["2025-12-24",25656.15],["2025-12-26",25644.39],["2025-12-29",25525.56],["2025-12-30",25462.56],["2025-12-31",25249.85],["2026-01-02",25206.17],["2026-01-05",25401.32],["2026-01-06",25639.71],["2026-01-07",25653.9],["2026-01-08",25507.1],["2026-01-09",25766.26],["2026-01-12",25787.66],["2026-01-13",25741.95],["2026-01-14",25465.94],["2026-01-15",25547.08],["2026-01-16",25529.26],["2026-01-20",24987.57],["2026-01-21",25326.58],["2026-01-22",25518.35],["2026-01-23",25605.47],["2026-01-26",25713.21],["2026-01-27",25939.74],["2026-01-28",26022.79],["2026-01-29",25884.3],["2026-01-30",25552.39],["2026-02-02",25738.61],["2026-02-03",25338.62],["2026-02-04",24891.24],["2026-02-05",24548.69],["2026-02-06",25075.77],["2026-02-09",25268.14],["2026-02-10",25127.64],["2026-02-11",25201.26],["2026-02-12",24687.61],["2026-02-13",24732.73],["2026-02-17",24701.6],["2026-02-18",24898.87],["2026-02-19",24797.34],["2026-02-20",25012.62],["2026-02-23",24708.94],["2026-02-24",24977.04],["2026-02-25",25329.04],["2026-02-26",25034.37],["2026-02-27",24960.04],["2026-03-02",24992.6],["2026-03-03",24720.08],["2026-03-04",25093.68],["2026-03-05",25020.41],["2026-03-06",24643.01],["2026-03-09",24967.25],["2026-03-10",24956.47],["2026-03-11",24965.01],["2026-03-12",24533.58],["2026-03-13",24380.73],["2026-03-16",24655.34],["2026-03-17",24780.42],["2026-03-18",24425.09],["2026-03-19",24355.28],["2026-03-20",23898.15],["2026-03-23",24188.59],["2026-03-24",24002.45],["2026-03-25",24162.98],["2026-03-26",23586.99],["2026-03-27",23132.77],["2026-03-30",22953.38],["2026-03-31",23740.19],["2026-04-01",24019.99],["2026-04-02",24045.53],["2026-04-06",24192.17],["2026-04-07",24202.37],["2026-04-08",24903.17],["2026-04-09",25082.09],["2026-04-10",25116.34],["2026-04-13",25383.72],["2026-04-14",25842.0],["2026-04-15",26204.58],["2026-04-16",26333.0],["2026-04-17",26672.43],["2026-04-20",26590.34],["2026-04-21",26479.47],["2026-04-22",26937.27],["2026-04-23",26782.62],["2026-04-24",27303.67],["2026-04-27",27305.68],["2026-04-28",27029.01],["2026-04-29",27186.99],["2026-04-30",27452.12],["2026-05-01",27710.36],["2026-05-04",27651.82],["2026-05-05",28015.06],["2026-05-06",28599.17],["2026-05-07",28563.95],["2026-05-08",29234.99],["2026-05-11",29320.66],["2026-05-12",29064.8],["2026-05-13",29366.94],["2026-05-14",29580.3],["2026-05-15",29125.2],["2026-05-18",28994.37],["2026-05-19",28818.84],["2026-05-20",29297.7],["2026-05-21",29357.27],["2026-05-22",29481.64],["2026-05-26",30001.32],["2026-05-27",29973.57],["2026-05-28",30223.89],["2026-05-29",30333.18],["2026-06-01",30513.86],["2026-06-02",30660.6],["2026-06-03",30571.24],["2026-06-04",30407.81],["2026-06-05",28957.6],["2026-06-08",29414.26],["2026-06-09",29084.5],["2026-06-10",28508.03],["2026-06-11",29446.18],["2026-06-12",29635.95],["2026-06-15",30543.92],["2026-06-16",29968.13],["2026-06-17",29670.95],["2026-06-18",30406.19],["2026-06-22",30347.08],["2026-06-23",29347.27],["2026-06-24",29220.06],["2026-06-25",29440.32],["2026-06-26",29118.24],["2026-06-29",29774.75],["2026-06-30",30276.35],["2026-07-01",29809.13],["2026-07-02",29329.21],["2026-07-06",29697.87],["2026-07-07",29173.02],["2026-07-08",29252.56],["2026-07-09",29727.1],["2026-07-10",29825.11],["2026-07-13",29264.1],["2026-07-14",29586.29],["2026-07-15",29502.6],["2026-07-16",29025.77],["2026-07-17",28592.66],["2026-07-20",28604.23],["2026-07-21",29155.18],["2026-07-22",28998.1],["2026-07-23",28454.81],["2026-07-24",28128.34],["2026-07-27",28039.21],["2026-07-28",27763.13],["2026-07-29",27192.31],["2026-07-30",28106.35],["2026-07-31",28274.2],["2026-08-03",28776.8],["2026-08-04",29733.16],["2026-08-05",29487.79],["2026-08-06",29373.33],["2026-08-07",29722.3],["2026-08-10",29621.8],["2026-08-11",29525.48],["2026-08-12",29742.6],["2026-08-13",30084.5],["2026-08-14",30046.14],["2026-08-17",29995.38],["2026-08-18",29490.96],["2026-08-19",29426.02],["2026-08-20",29213.16],["2026-08-21",29308.86],["2026-08-24",29023.18],["2026-08-25",29209.23],["2026-08-26",29224.52],["2026-08-27",29641.56],["2026-08-28",29433.43],["2026-08-31",29456.97],["2026-09-01",29077.22],["2026-09-02",29143.33],["2026-09-03",29482.32],["2026-09-04",29544.16],["2026-09-08",29507.7],["2026-09-09",29421.55],["2026-09-10",29103.51],["2026-09-11",29368.44],["2026-09-14",29127.16],["2026-09-15",28937.84],["2026-09-16",28945.06],["2026-09-17",29446.98],["2026-09-18",29644.17],["2026-09-21",30482.35],["2026-09-22",30732.4],["2026-09-23",30470.29],["2026-09-24",30478.86],["2026-09-25",30608.13],["2026-09-28",30276.81],["2026-09-29",30339.33],["2026-09-30",30408.5],["2026-10-01",30501.56],["2026-10-02",30807.93],["2026-10-05",31076.44],["2026-10-06",31224.69],["2026-10-07",31160.08],["2026-10-08",30725.81],["2026-10-09",30883.15],["2026-10-12",30664.7],["2026-10-13",30569.48],["2026-10-14",29950.82],["2026-10-15",29935.59],["2026-10-16",29187.55],["2026-10-19",29529.34],["2026-10-20",29490.28],["2026-10-21",29822.52],["2026-10-22",28958.69],["2026-10-23",28957.53],["2026-10-26",29273.4],["2026-10-27",29651.44],["2026-10-28",29813.16],["2026-10-29",29402.51],["2026-10-30",28384.85],["2026-11-02",27989.82],["2026-11-03",28180.26],["2026-11-04",28437.17],["2026-11-05",26629.81],["2026-11-06",26989.99],["2026-11-09",27907.63],["2026-11-10",27740.8],["2026-11-11",28374.25],["2026-11-12",28289.19],["2026-11-13",27943.74],["2026-11-16",27197.15],["2026-11-17",27001.78],["2026-11-18",27116.26],["2026-11-19",26517.05],["2026-11-20",25028.98],["2026-11-23",26746.1],["2026-11-24",26214.17],["2026-11-25",26046.9],["2026-11-27",26726.39]]},"hk":{"source":"腾讯财经","fetched":1796027368690,"quoteTime":"16:29","bars":[["2025-05-07",22691.88],["2025-05-08",22775.92],["2025-05-09",22867.74],["2025-05-12",23549.46],["2025-05-13",23108.27],["2025-05-14",23640.65],["2025-05-15",23453.16],["2025-05-16",23345.05],["2025-05-19",23332.72],["2025-05-20",23681.48],["2025-05-21",23827.78],["2025-05-22",23544.31],["2025-05-23",23601.26],["2025-05-26",23282.33],["2025-05-27",23381.99],["2025-05-28",23258.31],["2025-05-29",23573.38],["2025-05-30",23289.77],["2025-06-02",23157.97],["2025-06-03",23512.49],["2025-06-04",23654.03],["2025-06-05",23906.97],["2025-06-06",23792.54],["2025-06-09",24181.43],["2025-06-10",24162.87],["2025-06-11",24366.94],["2025-06-12",24035.38],["2025-06-13",23892.56],["2025-06-16",24060.99],["2025-06-17",23980.3],["2025-06-18",23710.69],["2025-06-19",23237.74],["2025-06-20",23530.48],["2025-06-23",23689.13],["2025-06-24",24177.07],["2025-06-25",24474.67],["2025-06-26",24325.4],["2025-06-27",24284.15],["2025-06-30",24072.28],["2025-07-02",24221.41],["2025-07-03",24069.94],["2025-07-04",23916.06],["2025-07-07",23887.83],["2025-07-08",24148.07],["2025-07-09",23892.32],["2025-07-10",24028.37],["2025-07-11",24139.57],["2025-07-14",24203.32],["2025-07-15",24590.12],["2025-07-16",24517.76],["2025-07-17",24498.95],["2025-07-18",24825.66],["2025-07-21",24994.14],["2025-07-22",25130.03],["2025-07-23",25538.07],["2025-07-24",25667.18],["2025-07-25",25388.35],["2025-07-28",25562.13],["2025-07-29",25524.45],["2025-07-30",25176.93],["2025-07-31",24773.33],["2025-08-01",24507.81],["2025-08-04",24733.45],["2025-08-05",24902.53],["2025-08-06",24910.63],["2025-08-07",25081.63],["2025-08-08",24858.82],["2025-08-11",24906.81],["2025-08-12",24969.68],["2025-08-13",25613.67],["2025-08-14",25519.32],["2025-08-15",25270.07],["2025-08-18",25176.85],["2025-08-19",25122.9],["2025-08-20",25165.94],["2025-08-21",25104.61],["2025-08-22",25339.14],["2025-08-25",25829.91],["2025-08-26",25524.92],["2025-08-27",25201.76],["2025-08-28",24998.82],["2025-08-29",25077.62],["2025-09-01",25617.42],["2025-09-02",25496.55],["2025-09-03",25343.43],["2025-09-04",25058.51],["2025-09-05",25417.98],["2025-09-08",25633.91],["2025-09-09",25938.13],["2025-09-10",26200.26],["2025-09-11",26086.32],["2025-09-12",26388.16],["2025-09-15",26446.56],["2025-09-16",26438.51],["2025-09-17",26908.39],["2025-09-18",26544.85],["2025-09-19",26545.1],["2025-09-22",26344.14],["2025-09-23",26159.12],["2025-09-24",26518.65],["2025-09-25",26484.68],["2025-09-26",26128.2],["2025-09-29",26622.88],["2025-09-30",26855.56],["2025-10-02",27287.12],["2025-10-03",27140.92],["2025-10-06",26957.77],["2025-10-08",26829.46],["2025-10-09",26752.59],["2025-10-10",26290.32],["2025-10-13",25889.48],["2025-10-14",25441.35],["2025-10-15",25910.6],["2025-10-16",25888.51],["2025-10-17",25247.1],["2025-10-20",25858.83],["2025-10-21",26027.55],["2025-10-22",25781.77],["2025-10-23",25967.98],["2025-10-24",26160.15],["2025-10-27",26433.7],["2025-10-28",26346.14],["2025-10-30",26282.69],["2025-10-31",25906.65],["2025-11-03",26158.36],["2025-11-04",25952.4],["2025-11-05",25935.41],["2025-11-06",26485.9],["2025-11-07",26241.83],["2025-11-10",26649.06],["2025-11-11",26696.41],["2025-11-12",26922.73],["2025-11-13",27073.03],["2025-11-14",26572.46],["2025-11-17",26384.28],["2025-11-18",25930.03],["2025-11-19",25830.65],["2025-11-20",25835.57],["2025-11-21",25220.02],["2025-11-24",25716.5],["2025-11-25",25894.55],["2025-11-26",25928.08],["2025-11-27",25945.93],["2025-11-28",25858.89],["2025-12-01",26033.26],["2025-12-02",26095.05],["2025-12-03",25760.73],["2025-12-04",25935.9],["2025-12-05",26085.08],["2025-12-08",25765.36],["2025-12-09",25434.23],["2025-12-10",25540.78],["2025-12-11",25530.51],["2025-12-12",25976.79],["2025-12-15",25628.88],["2025-12-16",25235.41],["2025-12-17",25468.78],["2025-12-18",25498.13],["2025-12-19",25690.53],["2025-12-22",25801.77],["2025-12-23",25774.14],["2025-12-24",25818.93],["2025-12-29",25635.23],["2025-12-30",25854.6],["2025-12-31",25630.54],["2026-01-02",26338.47],["2026-01-05",26347.24],["2026-01-06",26710.45],["2026-01-07",26458.95],["2026-01-08",26149.31],["2026-01-09",26231.79],["2026-01-12",26608.48],["2026-01-13",26848.47],["2026-01-14",26999.81],["2026-01-15",26923.62],["2026-01-16",26844.96],["2026-01-19",26563.9],["2026-01-20",26487.51],["2026-01-21",26585.06],["2026-01-22",26629.96],["2026-01-23",26749.51],["2026-01-26",26765.52],["2026-01-27",27126.95],["2026-01-28",27826.91],["2026-01-29",27968.09],["2026-01-30",27387.11],["2026-02-02",26775.57],["2026-02-03",26834.77],["2026-02-04",26847.32],["2026-02-05",26885.24],["2026-02-06",26559.95],["2026-02-09",27027.16],["2026-02-10",27183.15],["2026-02-11",27266.38],["2026-02-12",27032.54],["2026-02-13",26567.12],["2026-02-16",26705.94],["2026-02-20",26413.35],["2026-02-23",27081.91],["2026-02-24",26590.32],["2026-02-25",26765.72],["2026-02-26",26381.02],["2026-02-27",26630.54],["2026-03-02",26059.85],["2026-03-03",25768.08],["2026-03-04",25249.48],["2026-03-05",25321.34],["2026-03-06",25757.29],["2026-03-09",25408.46],["2026-03-10",25959.9],["2026-03-11",25898.76],["2026-03-12",25716.76],["2026-03-13",25465.6],["2026-03-16",25834.02],["2026-03-17",25868.54],["2026-03-18",26025.42],["2026-03-19",25500.58],["2026-03-20",25277.32],["2026-03-23",24382.47],["2026-03-24",25063.71],["2026-03-25",25335.95],["2026-03-26",24856.43],["2026-03-27",24951.88],["2026-03-30",24750.79],["2026-03-31",24788.14],["2026-04-01",25294.03],["2026-04-02",25116.53],["2026-04-08",25893.02],["2026-04-09",25752.4],["2026-04-10",25893.54],["2026-04-13",25660.85],["2026-04-14",25872.32],["2026-04-15",25947.32],["2026-04-16",26394.26],["2026-04-17",26160.33],["2026-04-20",26361.07],["2026-04-21",26487.48],["2026-04-22",26163.24],["2026-04-23",25915.2],["2026-04-24",25978.07],["2026-04-27",25925.65],["2026-04-28",25679.78],["2026-04-29",26111.84],["2026-04-30",25776.53],["2026-05-04",26095.88],["2026-05-05",25898.61],["2026-05-06",26213.78],["2026-05-07",26626.28],["2026-05-08",26393.71],["2026-05-11",26406.84],["2026-05-12",26347.91],["2026-05-13",26388.44],["2026-05-14",26389.04],["2026-05-15",25962.73],["2026-05-18",25675.18],["2026-05-19",25797.85],["2026-05-20",25651.12],["2026-05-21",25386.52],["2026-05-22",25606.03],["2026-05-26",25599.45],["2026-05-27",25328.23],["2026-05-28",25006.16],["2026-05-29",25182.39],["2026-06-01",25398.18],["2026-06-02",26038.32],["2026-06-03",25633.21],["2026-06-04",25253.4],["2026-06-05",24961.95],["2026-06-08",24657.06],["2026-06-09",24565.9],["2026-06-10",24407.96],["2026-06-11",24249.29],["2026-06-12",24718.1],["2026-06-15",24842.67],["2026-06-16",24493.95],["2026-06-17",24312.16],["2026-06-18",23924.81],["2026-06-22",23768.52],["2026-06-23",23336.28],["2026-06-24",23412.18],["2026-06-25",23076.91],["2026-06-26",22671.86],["2026-06-29",23026.68],["2026-06-30",22881.02],["2026-07-02",23055.03],["2026-07-03",23350.03],["2026-07-06",23616.32],["2026-07-07",23496.89],["2026-07-08",24199.46],["2026-07-09",24030.18],["2026-07-10",24175.12],["2026-07-13",24213.72],["2026-07-14",24340.73],["2026-07-15",24681.1],["2026-07-16",25008.6],["2026-07-17",24562.24],["2026-07-20",25143.05],["2026-07-21",25132.29],["2026-07-22",24892.66],["2026-07-23",25210.81],["2026-07-24",24963.23],["2026-07-27",25207.18],["2026-07-28",25310.85],["2026-07-29",25807.92],["2026-07-30",25858.88],["2026-07-31",25884.43],["2026-08-03",26009.4],["2026-08-04",25852.92],["2026-08-05",25915.82],["2026-08-06",25530.28],["2026-08-07",25668.03],["2026-08-10",25937.49],["2026-08-11",25652.82],["2026-08-12",25440.17],["2026-08-13",25396.51],["2026-08-14",25116.85],["2026-08-17",25453.23],["2026-08-18",25471.15],["2026-08-19",25495.07],["2026-08-20",25698.49],["2026-08-21",26009.46],["2026-08-24",25517.33],["2026-08-25",25511.1],["2026-08-26",25652.97],["2026-08-27",25565.74],["2026-08-28",25584.79],["2026-08-31",25566.99],["2026-09-01",25329.73],["2026-09-02",25311.21],["2026-09-03",25213.31],["2026-09-04",25650.87],["2026-09-07",25413.12],["2026-09-08",25317.18],["2026-09-09",25274.96],["2026-09-10",24954.47],["2026-09-11",24805.63],["2026-09-14",24917.6],["2026-09-15",24667.24],["2026-09-16",24713.78],["2026-09-17",24604.29],["2026-09-18",24750.78],["2026-09-21",25042.71],["2026-09-22",25087.75],["2026-09-23",24834.12],["2026-09-24",24761.13],["2026-09-25",24510.09],["2026-09-28",24642.51],["2026-09-29",24523.57],["2026-09-30",24613.27],["2026-10-02",23972.29],["2026-10-05",24040.34],["2026-10-06",24280.56],["2026-10-07",24130.5],["2026-10-08",23785.79],["2026-10-09",24211.35],["2026-10-12",24271.2],["2026-10-13",24345.22],["2026-10-14",24314.17],["2026-10-15",24062.72],["2026-10-16",24186.83],["2026-10-20",23867.74],["2026-10-21",23651.87],["2026-10-22",22934.68],["2026-10-23",23093.37],["2026-10-26",23211.81],["2026-10-27",23041.32],["2026-10-28",23094.83],["2026-10-29",22958.65],["2026-10-30",23294.42],["2026-11-02",23393.32],["2026-11-03",23525.97],["2026-11-04",23919.5],["2026-11-05",24796.98],["2026-11-06",24481.86],["2026-11-09",24448.95],["2026-11-10",24557.04],["2026-11-11",24315.92],["2026-11-12",24008.55],["2026-11-13",23637.6],["2026-11-16",23753.84],["2026-11-17",23508.17],["2026-11-18",23294.75],["2026-11-19",22841.62],["2026-11-20",22410.8],["2026-11-23",22383.74],["2026-11-24",22219.65],["2026-11-25",21966.01],["2026-11-26",22226.88],["2026-11-27",22694.77],["2026-11-30",22902.43]]},"spx":{"source":"腾讯财经","fetched":1796027368692,"quoteTime":"13:38","bars":[["2025-05-12",5844.19],["2025-05-13",5886.55],["2025-05-14",5892.58],["2025-05-15",5916.93],["2025-05-16",5958.38],["2025-05-19",5963.6],["2025-05-20",5940.46],["2025-05-21",5844.61],["2025-05-22",5842.01],["2025-05-23",5802.82],["2025-05-27",5921.54],["2025-05-28",5888.55],["2025-05-29",5912.17],["2025-05-30",5911.69],["2025-06-02",5935.94],["2025-06-03",5970.37],["2025-06-04",5970.81],["2025-06-05",5939.3],["2025-06-06",6000.36],["2025-06-09",6005.88],["2025-06-10",6038.81],["2025-06-11",6022.24],["2025-06-12",6045.26],["2025-06-13",5976.97],["2025-06-16",6033.11],["2025-06-17",5982.72],["2025-06-18",5980.87],["2025-06-20",5967.84],["2025-06-23",6025.17],["2025-06-24",6092.18],["2025-06-25",6092.16],["2025-06-26",6141.02],["2025-06-27",6173.07],["2025-06-30",6204.95],["2025-07-01",6198.01],["2025-07-02",6227.42],["2025-07-03",6279.35],["2025-07-07",6229.98],["2025-07-08",6225.52],["2025-07-09",6263.26],["2025-07-10",6280.46],["2025-07-11",6259.75],["2025-07-14",6268.56],["2025-07-15",6243.76],["2025-07-16",6263.7],["2025-07-17",6297.36],["2025-07-18",6296.79],["2025-07-21",6305.6],["2025-07-22",6309.62],["2025-07-23",6358.91],["2025-07-24",6363.35],["2025-07-25",6388.64],["2025-07-28",6389.77],["2025-07-29",6370.86],["2025-07-30",6362.9],["2025-07-31",6339.39],["2025-08-01",6238.01],["2025-08-04",6329.94],["2025-08-05",6299.19],["2025-08-06",6345.06],["2025-08-07",6340.0],["2025-08-08",6389.45],["2025-08-11",6373.45],["2025-08-12",6445.76],["2025-08-13",6466.58],["2025-08-14",6468.54],["2025-08-15",6449.8],["2025-08-18",6449.15],["2025-08-19",6411.37],["2025-08-20",6395.78],["2025-08-21",6370.17],["2025-08-22",6466.91],["2025-08-25",6439.32],["2025-08-26",6465.94],["2025-08-27",6481.4],["2025-08-28",6501.86],["2025-08-29",6460.26],["2025-09-02",6415.54],["2025-09-03",6448.26],["2025-09-04",6502.08],["2025-09-05",6481.5],["2025-09-08",6495.15],["2025-09-09",6512.61],["2025-09-10",6532.04],["2025-09-11",6587.47],["2025-09-12",6584.29],["2025-09-15",6615.28],["2025-09-16",6606.76],["2025-09-17",6600.35],["2025-09-18",6631.96],["2025-09-19",6664.36],["2025-09-22",6693.75],["2025-09-23",6656.92],["2025-09-24",6637.97],["2025-09-25",6604.72],["2025-09-26",6643.7],["2025-09-29",6661.21],["2025-09-30",6688.46],["2025-10-01",6711.2],["2025-10-02",6715.35],["2025-10-03",6715.79],["2025-10-06",6740.28],["2025-10-07",6714.59],["2025-10-08",6753.72],["2025-10-09",6735.11],["2025-10-10",6552.51],["2025-10-13",6654.72],["2025-10-14",6644.31],["2025-10-15",6671.06],["2025-10-16",6629.07],["2025-10-17",6664.01],["2025-10-20",6735.13],["2025-10-21",6735.35],["2025-10-22",6699.4],["2025-10-23",6738.44],["2025-10-24",6791.69],["2025-10-27",6875.16],["2025-10-28",6890.89],["2025-10-29",6890.59],["2025-10-30",6822.34],["2025-10-31",6840.2],["2025-11-03",6851.97],["2025-11-04",6771.55],["2025-11-05",6796.29],["2025-11-06",6720.32],["2025-11-07",6728.8],["2025-11-10",6832.43],["2025-11-11",6846.61],["2025-11-12",6850.92],["2025-11-13",6737.49],["2025-11-14",6734.11],["2025-11-17",6672.41],["2025-11-18",6617.32],["2025-11-19",6642.16],["2025-11-20",6538.76],["2025-11-21",6602.99],["2025-11-24",6705.12],["2025-11-25",6765.88],["2025-11-26",6812.61],["2025-11-28",6849.09],["2025-12-01",6812.63],["2025-12-02",6829.37],["2025-12-03",6849.72],["2025-12-04",6857.12],["2025-12-05",6870.4],["2025-12-08",6846.51],["2025-12-09",6840.51],["2025-12-10",6886.68],["2025-12-11",6901.0],["2025-12-12",6827.41],["2025-12-15",6816.51],["2025-12-16",6800.26],["2025-12-17",6721.43],["2025-12-18",6774.76],["2025-12-19",6834.5],["2025-12-22",6878.49],["2025-12-23",6909.79],["2025-12-24",6932.05],["2025-12-26",6929.94],["2025-12-29",6905.74],["2025-12-30",6896.24],["2025-12-31",6845.5],["2026-01-02",6858.47],["2026-01-05",6902.05],["2026-01-06",6944.82],["2026-01-07",6920.93],["2026-01-08",6921.46],["2026-01-09",6966.28],["2026-01-12",6977.27],["2026-01-13",6963.74],["2026-01-14",6926.6],["2026-01-15",6944.47],["2026-01-16",6940.01],["2026-01-20",6796.86],["2026-01-21",6875.62],["2026-01-22",6913.35],["2026-01-23",6915.61],["2026-01-26",6950.23],["2026-01-27",6978.6],["2026-01-28",6978.03],["2026-01-29",6969.01],["2026-01-30",6939.03],["2026-02-02",6976.44],["2026-02-03",6917.81],["2026-02-04",6882.72],["2026-02-05",6798.4],["2026-02-06",6932.3],["2026-02-09",6964.82],["2026-02-10",6941.81],["2026-02-11",6941.47],["2026-02-12",6832.76],["2026-02-13",6836.17],["2026-02-17",6843.22],["2026-02-18",6881.31],["2026-02-19",6861.89],["2026-02-20",6909.51],["2026-02-23",6837.75],["2026-02-24",6890.07],["2026-02-25",6946.13],["2026-02-26",6908.86],["2026-02-27",6878.88],["2026-03-02",6881.62],["2026-03-03",6816.63],["2026-03-04",6869.5],["2026-03-05",6830.71],["2026-03-06",6740.02],["2026-03-09",6795.99],["2026-03-10",6781.48],["2026-03-11",6775.8],["2026-03-12",6672.62],["2026-03-13",6632.19],["2026-03-16",6699.38],["2026-03-17",6716.09],["2026-03-18",6624.7],["2026-03-19",6606.49],["2026-03-20",6506.48],["2026-03-23",6581.0],["2026-03-24",6556.37],["2026-03-25",6591.9],["2026-03-26",6477.16],["2026-03-27",6368.85],["2026-03-30",6343.72],["2026-03-31",6528.52],["2026-04-01",6575.32],["2026-04-02",6582.69],["2026-04-06",6611.83],["2026-04-07",6616.85],["2026-04-08",6782.81],["2026-04-09",6824.66],["2026-04-10",6816.89],["2026-04-13",6886.24],["2026-04-14",6967.38],["2026-04-15",7022.95],["2026-04-16",7041.28],["2026-04-17",7126.06],["2026-04-20",7109.14],["2026-04-21",7064.01],["2026-04-22",7137.9],["2026-04-23",7108.4],["2026-04-24",7165.08],["2026-04-27",7173.91],["2026-04-28",7138.8],["2026-04-29",7135.95],["2026-04-30",7209.01],["2026-05-01",7230.12],["2026-05-04",7200.75],["2026-05-05",7259.22],["2026-05-06",7365.12],["2026-05-07",7337.11],["2026-05-08",7398.93],["2026-05-11",7412.84],["2026-05-12",7400.96],["2026-05-13",7444.25],["2026-05-14",7501.24],["2026-05-15",7408.5],["2026-05-18",7403.05],["2026-05-19",7353.61],["2026-05-20",7432.97],["2026-05-21",7445.72],["2026-05-22",7473.47],["2026-05-26",7519.12],["2026-05-27",7520.36],["2026-05-28",7563.63],["2026-05-29",7580.06],["2026-06-01",7599.96],["2026-06-02",7609.78],["2026-06-03",7553.68],["2026-06-04",7584.31],["2026-06-05",7383.74],["2026-06-08",7405.73],["2026-06-09",7386.65],["2026-06-10",7266.99],["2026-06-11",7394.3],["2026-06-12",7431.46],["2026-06-15",7554.29],["2026-06-16",7511.35],["2026-06-17",7420.1],["2026-06-18",7500.58],["2026-06-22",7472.79],["2026-06-23",7365.46],["2026-06-24",7358.22],["2026-06-25",7357.49],["2026-06-26",7354.02],["2026-06-29",7440.43],["2026-06-30",7499.36],["2026-07-01",7483.23],["2026-07-02",7483.24],["2026-07-06",7537.43],["2026-07-07",7503.85],["2026-07-08",7482.71],["2026-07-09",7543.64],["2026-07-10",7575.39],["2026-07-13",7515.34],["2026-07-14",7543.59],["2026-07-15",7572.4],["2026-07-16",7533.77],["2026-07-17",7457.69],["2026-07-20",7443.28],["2026-07-21",7509.2],["2026-07-22",7498.96],["2026-07-23",7408.3],["2026-07-24",7411.98],["2026-07-27",7413.18],["2026-07-28",7428.78],["2026-07-29",7316.15],["2026-07-30",7437.63],["2026-07-31",7489.72],["2026-08-03",7600.5],["2026-08-04",7736.52],["2026-08-05",7723.55],["2026-08-06",7709.96],["2026-08-07",7757.64],["2026-08-10",7753.11],["2026-08-11",7728.2],["2026-08-12",7748.5],["2026-08-13",7798.99],["2026-08-14",7785.76],["2026-08-17",7745.06],["2026-08-18",7691.76],["2026-08-19",7707.98],["2026-08-20",7641.16],["2026-08-21",7674.37],["2026-08-24",7652.86],["2026-08-25",7677.28],["2026-08-26",7675.7],["2026-08-27",7730.99],["2026-08-28",7711.76],["2026-08-31",7686.14],["2026-09-01",7631.47],["2026-09-02",7666.6],["2026-09-03",7747.71],["2026-09-04",7718.6],["2026-09-08",7673.52],["2026-09-09",7636.36],["2026-09-10",7591.7],["2026-09-11",7656.98],["2026-09-14",7619.98],["2026-09-15",7585.73],["2026-09-16",7551.81],["2026-09-17",7637.76],["2026-09-18",7650.5],["2026-09-21",7764.7],["2026-09-22",7764.64],["2026-09-23",7706.03],["2026-09-24",7704.13],["2026-09-25",7743.41],["2026-09-28",7683.69],["2026-09-29",7670.84],["2026-09-30",7651.54],["2026-10-01",7666.45],["2026-10-02",7722.72],["2026-10-05",7773.95],["2026-10-06",7818.93],["2026-10-07",7801.77],["2026-10-08",7765.36],["2026-10-09",7811.54],["2026-10-12",7807.24],["2026-10-13",7805.45],["2026-10-14",7718.94],["2026-10-15",7744.06],["2026-10-16",7659.44],["2026-10-19",7690.73],["2026-10-20",7712.57],["2026-10-21",7757.17],["2026-10-22",7663.43],["2026-10-23",7623.68],["2026-10-26",7676.77],["2026-10-27",7722.6],["2026-10-28",7743.98],["2026-10-29",7720.39],["2026-10-30",7580.07],["2026-11-02",7541.4],["2026-11-03",7568.92],["2026-11-04",7688.62],["2026-11-05",7353.73],["2026-11-06",7376.86],["2026-11-09",7549.94],["2026-11-10",7520.93],["2026-11-11",7619.38],["2026-11-12",7592.4],["2026-11-13",7561.67],["2026-11-16",7416.59],["2026-11-17",7340.53],["2026-11-18",7323.63],["2026-11-19",7175.83],["2026-11-20",6910.39],["2026-11-23",7237.17],["2026-11-24",7201.09],["2026-11-25",7182.78],["2026-11-27",7297.49]]},"eu":{"bars":[["2025-05-27",552.32],["2025-05-28",548.9299],["2025-05-29",547.88],["2025-05-30",548.67],["2025-06-02",547.92],["2025-06-03",548.44],["2025-06-04",551.02],["2025-06-05",551.88],["2025-06-06",553.64],["2025-06-09",553.24],["2025-06-10",553.12],["2025-06-11",551.64],["2025-06-12",549.84],["2025-06-13",544.94],["2025-06-16",546.91],["2025-06-17",542.26],["2025-06-18",540.33],["2025-06-19",535.86],["2025-06-20",536.53],["2025-06-23",535.03],["2025-06-24",540.98],["2025-06-25",536.98],["2025-06-26",537.48],["2025-06-27",543.63],["2025-06-30",541.37],["2025-07-01",540.25],["2025-07-02",541.21],["2025-07-03",543.76],["2025-07-04",541.13],["2025-07-07",543.5],["2025-07-08",545.71],["2025-07-09",549.96],["2025-07-10",552.9299],["2025-07-11",547.34],["2025-07-14",546.99],["2025-07-15",544.95],["2025-07-16",541.84],["2025-07-17",547.03],["2025-07-18",547.0],["2025-07-21",546.58],["2025-07-22",544.34],["2025-07-23",550.22],["2025-07-24",551.55],["2025-07-25",549.95],["2025-07-28",548.76],["2025-07-29",550.36],["2025-07-30",550.24],["2025-07-31",546.11],["2025-08-01",535.79],["2025-08-04",540.6],["2025-08-05",541.4],["2025-08-06",541.07],["2025-08-07",546.05],["2025-08-08",547.08],["2025-08-11",546.76],["2025-08-12",547.89],["2025-08-13",550.85],["2025-08-14",553.87],["2025-08-15",553.5599],["2025-08-18",554.01],["2025-08-19",557.8099],["2025-08-20",559.09],["2025-08-21",559.07],["2025-08-22",561.3],["2025-08-25",558.82],["2025-08-26",554.2],["2025-08-27",554.76],["2025-08-28",553.67],["2025-08-29",550.14],["2025-09-01",551.4299],["2025-09-02",543.17],["2025-09-03",546.78],["2025-09-04",550.09],["2025-09-05",549.21],["2025-09-08",552.04],["2025-09-09",552.39],["2025-09-10",552.29],["2025-09-11",555.33],["2025-09-12",554.84],["2025-09-15",557.16],["2025-09-16",550.79],["2025-09-17",550.63],["2025-09-18",555.01],["2025-09-19",554.12],["2025-09-22",553.4],["2025-09-23",554.95],["2025-09-24",553.88],["2025-09-25",550.22],["2025-09-26",554.52],["2025-09-29",555.53],["2025-09-30",558.1799],["2025-10-01",564.62],["2025-10-02",567.6],["2025-10-03",570.45],["2025-10-06",570.24],["2025-10-07",569.27],["2025-10-08",573.79],["2025-10-09",571.3099],["2025-10-10",564.16],["2025-10-13",566.63],["2025-10-14",564.54],["2025-10-15",567.77],["2025-10-16",571.66],["2025-10-17",566.24],["2025-10-20",572.1],["2025-10-21",573.3],["2025-10-22",572.29],["2025-10-23",574.4299],["2025-10-24",575.76],["2025-10-27",577.03],["2025-10-28",575.76],["2025-10-29",575.4],["2025-10-30",574.83],["2025-10-31",571.89],["2025-11-03",572.28],["2025-11-04",570.58],["2025-11-05",571.9],["2025-11-06",567.9],["2025-11-07",564.79],["2025-11-10",572.82],["2025-11-11",580.13],["2025-11-12",584.23],["2025-11-13",580.67],["2025-11-14",574.8099],["2025-11-17",571.6799],["2025-11-18",561.86],["2025-11-19",561.71],["2025-11-20",563.94],["2025-11-21",562.1],["2025-11-24",562.88],["2025-11-25",568.01],["2025-11-26",574.21],["2025-11-27",575.0],["2025-11-28",576.4299],["2025-12-01",575.27],["2025-12-02",575.65],["2025-12-03",576.22],["2025-12-04",578.84],["2025-12-05",578.77],["2025-12-08",578.36],["2025-12-09",577.77],["2025-12-10",578.17],["2025-12-11",581.34],["2025-12-12",578.24],["2025-12-15",582.54],["2025-12-16",579.8],["2025-12-17",579.79],["2025-12-18",585.35],["2025-12-19",587.5],["2025-12-22",586.75],["2025-12-23",588.73],["2025-12-24",588.7],["2025-12-29",589.25],["2025-12-30",592.78],["2025-12-31",592.19],["2026-01-02",596.14],["2026-01-05",601.76],["2026-01-06",605.28],["2026-01-07",604.99],["2026-01-08",603.83],["2026-01-09",609.67],["2026-01-12",610.95],["2026-01-13",610.44],["2026-01-14",611.5599],["2026-01-15",614.57],["2026-01-16",614.38],["2026-01-19",607.0599],["2026-01-20",602.8],["2026-01-21",602.67],["2026-01-22",608.86],["2026-01-23",608.34],["2026-01-26",609.57],["2026-01-27",613.11],["2026-01-28",608.51],["2026-01-29",607.14],["2026-01-30",611.0],["2026-02-02",617.3099],["2026-02-03",617.9299],["2026-02-04",618.12],["2026-02-05",611.65],["2026-02-06",617.12],["2026-02-09",621.41],["2026-02-10",620.97],["2026-02-11",621.58],["2026-02-12",618.52],["2026-02-13",617.7],["2026-02-16",618.52],["2026-02-17",621.29],["2026-02-18",628.69],["2026-02-19",625.33],["2026-02-20",630.5599],["2026-02-23",627.7],["2026-02-24",629.14],["2026-02-25",633.47],["2026-02-26",633.1799],["2026-02-27",633.85],["2026-03-02",623.63],["2026-03-03",604.44],["2026-03-04",612.71],["2026-03-05",604.83],["2026-03-06",598.69],["2026-03-09",594.92],["2026-03-10",606.12],["2026-03-11",602.54],["2026-03-12",598.86],["2026-03-13",595.85],["2026-03-16",598.47],["2026-03-17",602.45],["2026-03-18",597.9299],["2026-03-19",583.64],["2026-03-20",573.28],["2026-03-23",576.78],["2026-03-24",579.28],["2026-03-25",587.49],["2026-03-26",580.84],["2026-03-27",575.3],["2026-03-30",580.73],["2026-03-31",583.14],["2026-04-01",597.69],["2026-04-02",596.63],["2026-04-07",590.59],["2026-04-08",613.5],["2026-04-09",612.59],["2026-04-10",614.84],["2026-04-13",613.88],["2026-04-14",619.95],["2026-04-15",617.27],["2026-04-16",616.95],["2026-04-17",626.58],["2026-04-20",621.46],["2026-04-21",616.03],["2026-04-22",613.88],["2026-04-23",614.2],["2026-04-24",610.65],["2026-04-27",608.84],["2026-04-28",606.58],["2026-04-29",602.96],["2026-04-30",611.28],["2026-05-01",611.55],["2026-05-04",605.51],["2026-05-05",609.72],["2026-05-06",623.25],["2026-05-07",616.42],["2026-05-08",612.14],["2026-05-11",612.79],["2026-05-12",606.63],["2026-05-13",611.42],["2026-05-14",616.05],["2026-05-15",606.92],["2026-05-18",610.17],["2026-05-19",611.34],["2026-05-20",620.29],["2026-05-21",620.5599],["2026-05-22",625.12],["2026-05-25",631.63],["2026-05-26",628.01],["2026-05-27",628.1799],["2026-05-28",625.11],["2026-05-29",626.0],["2026-06-01",621.24],["2026-06-02",625.34],["2026-06-03",621.19],["2026-06-04",624.45],["2026-06-05",622.66],["2026-06-08",621.73],["2026-06-09",618.64],["2026-06-10",618.17],["2026-06-11",621.53],["2026-06-12",633.21],["2026-06-15",634.44],["2026-06-16",636.0],["2026-06-17",639.3099],["2026-06-18",637.14],["2026-06-19",635.61],["2026-06-22",639.27],["2026-06-23",634.63],["2026-06-24",635.16],["2026-06-25",640.21],["2026-06-26",635.88],["2026-06-29",636.11],["2026-06-30",641.73],["2026-07-01",639.3099],["2026-07-02",648.35],["2026-07-03",652.77],["2026-07-06",650.5],["2026-07-07",646.29],["2026-07-08",635.91],["2026-07-09",640.87],["2026-07-10",641.1],["2026-07-13",641.01],["2026-07-14",642.1],["2026-07-15",642.71],["2026-07-16",643.73],["2026-07-17",641.53],["2026-07-20",639.6],["2026-07-21",643.19],["2026-07-22",646.9299],["2026-07-23",639.27],["2026-07-24",644.51],["2026-07-27",644.62],["2026-07-28",646.89],["2026-07-29",645.01],["2026-07-30",649.95],["2026-07-31",649.19],["2026-08-03",652.09],["2026-08-04",656.86],["2026-08-05",657.14],["2026-08-06",658.19],["2026-08-07",660.25],["2026-08-10",660.45],["2026-08-11",660.51],["2026-08-12",659.48],["2026-08-13",659.24],["2026-08-14",657.86],["2026-08-17",656.41],["2026-08-18",651.9],["2026-08-19",651.16],["2026-08-20",650.35],["2026-08-21",654.1799],["2026-08-24",654.21],["2026-08-25",656.48],["2026-08-26",656.41],["2026-08-27",651.85],["2026-08-28",655.16],["2026-08-31",651.1],["2026-09-01",647.46],["2026-09-02",645.91],["2026-09-03",649.1],["2026-09-04",649.88],["2026-09-07",649.9],["2026-09-08",649.6],["2026-09-09",640.41],["2026-09-10",635.97],["2026-09-11",639.1],["2026-09-14",635.99],["2026-09-15",634.1799],["2026-09-16",637.09],["2026-09-17",642.6],["2026-09-18",635.45],["2026-09-21",641.9299],["2026-09-22",642.78],["2026-09-23",639.92],["2026-09-24",636.4299],["2026-09-25",638.65],["2026-09-28",638.6799],["2026-09-29",638.08],["2026-09-30",634.89],["2026-10-01",626.65],["2026-10-02",631.35],["2026-10-05",633.62],["2026-10-06",636.63],["2026-10-07",630.25],["2026-10-08",625.51],["2026-10-09",631.55],["2026-10-12",635.65],["2026-10-13",635.01],["2026-10-14",637.75],["2026-10-15",640.16],["2026-10-16",644.74],["2026-10-19",639.5599],["2026-10-20",638.64],["2026-10-21",644.49],["2026-10-22",637.74],["2026-10-23",635.77],["2026-10-26",640.66],["2026-10-27",643.6799],["2026-10-28",644.14],["2026-10-29",649.11],["2026-10-30",646.75],["2026-11-02",649.44],["2026-11-03",645.66],["2026-11-04",657.4],["2026-11-05",654.87],["2026-11-06",648.33],["2026-11-09",656.52],["2026-11-10",658.32],["2026-11-11",663.05],["2026-11-12",664.01],["2026-11-13",664.14],["2026-11-16",662.3099],["2026-11-17",650.72],["2026-11-18",644.05],["2026-11-19",638.41],["2026-11-20",625.65],["2026-11-23",636.97],["2026-11-24",632.74],["2026-11-25",626.03],["2026-11-26",636.98],["2026-11-27",643.85],["2026-11-30",647.14]],"source":"钜亨网","quoteTime":"","fetched":1796027372453,"archiveThrough":"2026-11-27"},"jp":{"bars":[["2025-04-23",34868.63],["2025-04-24",35039.15],["2025-04-25",35705.74],["2025-04-28",35839.99],["2025-04-30",36045.38],["2025-05-01",36452.3],["2025-05-02",36830.69],["2025-05-07",36779.66],["2025-05-08",36928.63],["2025-05-09",37503.33],["2025-05-12",37644.26],["2025-05-13",38183.26],["2025-05-14",38128.13],["2025-05-15",37755.51],["2025-05-16",37753.72],["2025-05-19",37498.63],["2025-05-20",37529.49],["2025-05-21",37298.98],["2025-05-22",36985.87],["2025-05-23",37160.47],["2025-05-26",37531.53],["2025-05-27",37724.11],["2025-05-28",37722.4],["2025-05-29",38432.98],["2025-05-30",37965.1],["2025-06-02",37470.67],["2025-06-03",37446.81],["2025-06-04",37747.45],["2025-06-05",37554.49],["2025-06-06",37741.61],["2025-06-09",38088.57],["2025-06-10",38211.51],["2025-06-11",38421.19],["2025-06-12",38173.09],["2025-06-13",37834.25],["2025-06-16",38311.33],["2025-06-17",38536.74],["2025-06-18",38885.15],["2025-06-19",38488.34],["2025-06-20",38403.23],["2025-06-23",38354.09],["2025-06-24",38790.56],["2025-06-25",38942.07],["2025-06-26",39584.58],["2025-06-27",40150.79],["2025-06-30",40487.39],["2025-07-01",39986.33],["2025-07-02",39762.48],["2025-07-03",39785.9],["2025-07-04",39810.88],["2025-07-07",39587.68],["2025-07-08",39688.81],["2025-07-09",39821.28],["2025-07-10",39646.36],["2025-07-11",39569.68],["2025-07-14",39459.62],["2025-07-15",39678.02],["2025-07-16",39663.4],["2025-07-17",39901.19],["2025-07-18",39819.11],["2025-07-22",39774.92],["2025-07-23",41171.32],["2025-07-24",41826.34],["2025-07-25",41456.23],["2025-07-28",40998.27],["2025-07-29",40674.55],["2025-07-30",40654.7],["2025-07-31",41069.82],["2025-08-01",40799.6],["2025-08-04",40290.7],["2025-08-05",40549.54],["2025-08-06",40794.86],["2025-08-07",41059.15],["2025-08-08",41820.48],["2025-08-12",42718.17],["2025-08-13",43274.67],["2025-08-14",42649.26],["2025-08-15",43378.31],["2025-08-18",43714.31],["2025-08-19",43546.29],["2025-08-20",42888.55],["2025-08-21",42610.17],["2025-08-22",42633.29],["2025-08-25",42807.82],["2025-08-26",42394.4],["2025-08-27",42520.27],["2025-08-28",42828.79],["2025-08-29",42718.47],["2025-09-01",42188.79],["2025-09-02",42310.49],["2025-09-03",41938.89],["2025-09-04",42580.27],["2025-09-05",43018.75],["2025-09-08",43643.81],["2025-09-09",43459.29],["2025-09-10",43837.67],["2025-09-11",44372.5],["2025-09-12",44768.12],["2025-09-16",44902.27],["2025-09-17",44790.38],["2025-09-18",45303.43],["2025-09-19",45045.81],["2025-09-22",45493.66],["2025-09-24",45630.31],["2025-09-25",45754.93],["2025-09-26",45354.99],["2025-09-29",45043.75],["2025-09-30",44932.63],["2025-10-01",44550.85],["2025-10-02",44936.73],["2025-10-03",45769.5],["2025-10-06",47944.76],["2025-10-07",47950.88],["2025-10-08",47734.99],["2025-10-09",48580.44],["2025-10-10",48088.8],["2025-10-14",46847.32],["2025-10-15",47672.67],["2025-10-16",48277.74],["2025-10-17",47582.15],["2025-10-20",49185.5],["2025-10-21",49316.06],["2025-10-22",49307.79],["2025-10-23",48641.61],["2025-10-24",49299.65],["2025-10-27",50512.32],["2025-10-28",50219.18],["2025-10-29",51307.65],["2025-10-30",51325.61],["2025-10-31",52411.34],["2025-11-04",51497.2],["2025-11-05",50212.27],["2025-11-06",50883.68],["2025-11-07",50276.37],["2025-11-10",50911.76],["2025-11-11",50842.93],["2025-11-12",51063.31],["2025-11-13",51281.83],["2025-11-14",50376.53],["2025-11-17",50323.91],["2025-11-18",48702.98],["2025-11-19",48537.7],["2025-11-20",49823.94],["2025-11-21",48625.88],["2025-11-25",48659.52],["2025-11-26",49559.07],["2025-11-27",50167.1],["2025-11-28",50253.91],["2025-12-01",49303.28],["2025-12-02",49303.45],["2025-12-03",49864.68],["2025-12-04",51028.42],["2025-12-05",50491.87],["2025-12-08",50581.94],["2025-12-09",50655.1],["2025-12-10",50602.8],["2025-12-11",50148.82],["2025-12-12",50836.55],["2025-12-15",50168.11],["2025-12-16",49383.29],["2025-12-17",49512.28],["2025-12-18",49001.5],["2025-12-19",49507.21],["2025-12-22",50402.39],["2025-12-23",50412.87],["2025-12-24",50344.1],["2025-12-25",50407.79],["2025-12-26",50750.39],["2025-12-29",50526.92],["2025-12-30",50339.48],["2026-01-05",51832.8],["2026-01-06",52518.08],["2026-01-07",51961.98],["2026-01-08",51117.26],["2026-01-09",51939.89],["2026-01-13",53549.16],["2026-01-14",54341.23],["2026-01-15",54110.5],["2026-01-16",53936.17],["2026-01-19",53583.57],["2026-01-20",52991.1],["2026-01-21",52774.64],["2026-01-22",53688.89],["2026-01-23",53846.87],["2026-01-26",52885.25],["2026-01-27",53333.54],["2026-01-28",53358.71],["2026-01-29",53375.6],["2026-01-30",53322.85],["2026-02-02",52655.18],["2026-02-03",54720.66],["2026-02-04",54293.36],["2026-02-05",53818.04],["2026-02-06",54253.68],["2026-02-09",56363.94],["2026-02-10",57650.54],["2026-02-12",57639.84],["2026-02-13",56941.97],["2026-02-16",56806.41],["2026-02-17",56566.49],["2026-02-18",57143.84],["2026-02-19",57467.83],["2026-02-20",56825.7],["2026-02-24",57321.09],["2026-02-25",58583.12],["2026-02-26",58753.39],["2026-02-27",58850.27],["2026-03-02",58057.24],["2026-03-03",56279.05],["2026-03-04",54245.54],["2026-03-05",55278.06],["2026-03-06",55620.84],["2026-03-09",52728.72],["2026-03-10",54248.39],["2026-03-11",55025.37],["2026-03-12",54452.96],["2026-03-13",53819.61],["2026-03-16",53751.15],["2026-03-17",53700.39],["2026-03-18",55239.4],["2026-03-19",53372.53],["2026-03-23",51515.49],["2026-03-24",52252.28],["2026-03-25",53749.62],["2026-03-26",53603.65],["2026-03-27",53373.07],["2026-03-30",51885.85],["2026-03-31",51063.72],["2026-04-01",53739.68],["2026-04-02",52463.27],["2026-04-03",53123.49],["2026-04-06",53413.68],["2026-04-07",53429.56],["2026-04-08",56308.42],["2026-04-09",55895.32],["2026-04-10",56924.11],["2026-04-13",56502.77],["2026-04-14",57877.39],["2026-04-15",58134.24],["2026-04-16",59518.34],["2026-04-17",58475.9],["2026-04-20",58824.89],["2026-04-21",59349.17],["2026-04-22",59585.86],["2026-04-23",59140.23],["2026-04-24",59716.18],["2026-04-27",60537.36],["2026-04-28",59917.46],["2026-04-30",59284.92],["2026-05-01",59513.12],["2026-05-07",62833.84],["2026-05-08",62713.65],["2026-05-11",62417.88],["2026-05-12",62742.57],["2026-05-13",63272.11],["2026-05-14",62654.05],["2026-05-15",61409.29],["2026-05-18",60815.95],["2026-05-19",60550.59],["2026-05-20",59804.41],["2026-05-21",61684.14],["2026-05-22",63339.07],["2026-05-25",65158.19],["2026-05-26",64996.09],["2026-05-27",64999.41],["2026-05-28",64693.12],["2026-05-29",66329.5],["2026-06-01",66934.33],["2026-06-02",66734.24],["2026-06-03",68402.13],["2026-06-04",67470.69],["2026-06-05",66588.12],["2026-06-08",64024.6],["2026-06-09",65416.63],["2026-06-10",64179.27],["2026-06-11",64217.27],["2026-06-12",66020.04],["2026-06-15",69317.5],["2026-06-16",69404.5],["2026-06-17",69902.25],["2026-06-18",71053.49],["2026-06-19",71250.06],["2026-06-22",72353.96],["2026-06-23",69788.38],["2026-06-24",69174.97],["2026-06-25",72366.34],["2026-06-26",69360.88],["2026-06-29",69468.11],["2026-06-30",70062.32],["2026-07-01",70474.96],["2026-07-02",68733.15],["2026-07-03",69744.07],["2026-07-06",69737.69],["2026-07-07",68256.96],["2026-07-08",66819.05],["2026-07-09",67743.85],["2026-07-10",68557.73],["2026-07-13",67242.73],["2026-07-14",67743.5],["2026-07-15",68751.51],["2026-07-16",66835.54],["2026-07-17",64141.12],["2026-07-21",66232.19],["2026-07-22",66115.6],["2026-07-23",66422.6],["2026-07-24",64611.15],["2026-07-27",64931.19],["2026-07-28",62364.92],["2026-07-29",61434.19],["2026-07-30",61867.43],["2026-07-31",64362.02],["2026-08-03",63754.9],["2026-08-04",63957.53],["2026-08-05",66300.44],["2026-08-06",65683.26],["2026-08-07",65606.71],["2026-08-10",66970.22],["2026-08-12",67524.06],["2026-08-13",68308.59],["2026-08-14",68713.8],["2026-08-17",69220.25],["2026-08-18",67460.73],["2026-08-19",65326.42],["2026-08-20",66216.79],["2026-08-21",66016.36],["2026-08-24",65528.09],["2026-08-25",65856.43],["2026-08-26",66262.16],["2026-08-27",66131.98],["2026-08-28",66405.56],["2026-08-31",66311.93],["2026-09-01",66215.34],["2026-09-02",64325.64],["2026-09-03",64214.48],["2026-09-04",65020.94],["2026-09-07",66399.84],["2026-09-08",65269.33],["2026-09-09",65142.78],["2026-09-10",65270.95],["2026-09-11",64011.34],["2026-09-14",63492.99],["2026-09-15",63484.1],["2026-09-16",63923.0],["2026-09-17",64136.25],["2026-09-18",65018.95],["2026-09-24",65513.99],["2026-09-25",66364.2],["2026-09-28",65877.62],["2026-09-29",65481.27],["2026-09-30",66753.72],["2026-10-01",68956.72],["2026-10-02",68309.46],["2026-10-05",69946.86],["2026-10-06",70683.98],["2026-10-07",70035.71],["2026-10-08",69042.11],["2026-10-09",69030.92],["2026-10-13",67777.52],["2026-10-14",67744.29],["2026-10-15",64425.95],["2026-10-16",65324.29],["2026-10-19",64916.7],["2026-10-20",64075.42],["2026-10-21",64621.24],["2026-10-22",62907.84],["2026-10-23",62693.16],["2026-10-26",62189.65],["2026-10-27",63268.37],["2026-10-28",63954.19],["2026-10-29",64659.47],["2026-10-30",63290.11],["2026-11-02",63081.86],["2026-11-04",62188.63],["2026-11-05",61077.9],["2026-11-06",57434.77],["2026-11-09",58775.5],["2026-11-10",60459.58],["2026-11-11",61248.59],["2026-11-12",60819.36],["2026-11-13",61142.35],["2026-11-16",59662.02],["2026-11-17",58860.43],["2026-11-18",59024.28],["2026-11-19",59444.21],["2026-11-20",56436.65],["2026-11-24",58644.63],["2026-11-25",57011.62],["2026-11-26",57499.16],["2026-11-27",58711.11],["2026-11-30",60070.75]],"source":"日经指数","quoteTime":"","fetched":1796027569222,"archiveThrough":"2026-11-30"},"fx":{"source":"华尔街见闻","fetched":1796027372191,"quoteTime":"","bars":[["2025-06-03",7.19037],["2025-06-04",7.17019],["2025-06-05",7.17379],["2025-06-06",7.18733],["2025-06-09",7.18094],["2025-06-10",7.18746],["2025-06-11",7.19725],["2025-06-12",7.17141],["2025-06-13",7.18854],["2025-06-16",7.18222],["2025-06-17",7.19037],["2025-06-18",7.1933],["2025-06-19",7.18531],["2025-06-20",7.17601],["2025-06-23",7.17441],["2025-06-24",7.16217],["2025-06-25",7.17069],["2025-06-26",7.16222],["2025-06-27",7.17093],["2025-06-30",7.15573],["2025-07-01",7.15913],["2025-07-02",7.16007],["2025-07-03",7.16871],["2025-07-04",7.16261],["2025-07-07",7.1786],["2025-07-08",7.1795],["2025-07-09",7.1823],["2025-07-10",7.177],["2025-07-11",7.1723],["2025-07-14",7.1716],["2025-07-15",7.1826],["2025-07-16",7.1792],["2025-07-17",7.1841],["2025-07-18",7.18],["2025-07-21",7.1703],["2025-07-22",7.1688],["2025-07-23",7.151],["2025-07-24",7.1528],["2025-07-25",7.1662],["2025-07-28",7.1814],["2025-07-29",7.1801],["2025-07-30",7.2113],["2025-07-31",7.208],["2025-08-01",7.1881],["2025-08-04",7.1829],["2025-08-05",7.1882],["2025-08-06",7.184],["2025-08-07",7.1804],["2025-08-08",7.1886],["2025-08-11",7.1958],["2025-08-12",7.1843],["2025-08-13",7.1807],["2025-08-14",7.1816],["2025-08-15",7.1872],["2025-08-18",7.1869],["2025-08-19",7.1874],["2025-08-20",7.1811],["2025-08-21",7.1819],["2025-08-22",7.1694],["2025-08-25",7.1575],["2025-08-26",7.1524],["2025-08-27",7.1513],["2025-08-28",7.1191],["2025-08-29",7.1209],["2025-09-01",7.1339],["2025-09-02",7.1384],["2025-09-03",7.1397],["2025-09-04",7.1357],["2025-09-05",7.1247],["2025-09-08",7.1212],["2025-09-09",7.1234],["2025-09-10",7.119],["2025-09-11",7.1115],["2025-09-12",7.1228],["2025-09-15",7.1181],["2025-09-16",7.1032],["2025-09-17",7.1011],["2025-09-18",7.1081],["2025-09-19",7.1185],["2025-09-22",7.1141],["2025-09-23",7.1125],["2025-09-24",7.1379],["2025-09-25",7.1451],["2025-09-26",7.1421],["2025-09-29",7.1284],["2025-09-30",7.1279],["2025-10-01",7.1271],["2025-10-02",7.131],["2025-10-03",7.1345],["2025-10-06",7.1417],["2025-10-07",7.1446],["2025-10-08",7.1494],["2025-10-09",7.1374],["2025-10-10",7.1468],["2025-10-13",7.1375],["2025-10-14",7.1392],["2025-10-15",7.1294],["2025-10-16",7.124],["2025-10-17",7.1272],["2025-10-20",7.1233],["2025-10-21",7.1256],["2025-10-22",7.1248],["2025-10-23",7.1238],["2025-10-24",7.126],["2025-10-27",7.1083],["2025-10-28",7.0951],["2025-10-29",7.0967],["2025-10-30",7.1098],["2025-10-31",7.1232],["2025-11-03",7.1245],["2025-11-04",7.1326],["2025-11-05",7.1307],["2025-11-06",7.1202],["2025-11-07",7.1238],["2025-11-10",7.1211],["2025-11-11",7.1224],["2025-11-12",7.1116],["2025-11-13",7.0954],["2025-11-14",7.0983],["2025-11-17",7.1072],["2025-11-18",7.1092],["2025-11-19",7.1165],["2025-11-20",7.1167],["2025-11-21",7.1043],["2025-11-24",7.105],["2025-11-25",7.082],["2025-11-26",7.0678],["2025-11-27",7.0733],["2025-11-28",7.0716],["2025-12-01",7.0711],["2025-12-02",7.0664],["2025-12-03",7.0578],["2025-12-04",7.0709],["2025-12-05",7.0677],["2025-12-08",7.0703],["2025-12-09",7.0592],["2025-12-10",7.059],["2025-12-11",7.0502],["2025-12-12",7.0512],["2025-12-15",7.0426],["2025-12-16",7.0346],["2025-12-17",7.0389],["2025-12-18",7.0321],["2025-12-19",7.0327],["2025-12-22",7.0298],["2025-12-23",7.0186],["2025-12-24",7.0065],["2025-12-25",7.0008],["2025-12-26",7.0017],["2025-12-29",6.9969],["2025-12-30",6.991],["2025-12-31",6.9766],["2026-01-01",6.9799],["2026-01-02",6.969],["2026-01-05",6.9822],["2026-01-06",6.9806],["2026-01-07",6.9928],["2026-01-08",6.9814],["2026-01-09",6.9746],["2026-01-12",6.9684],["2026-01-13",6.9723],["2026-01-14",6.9704],["2026-01-15",6.9624],["2026-01-16",6.9659],["2026-01-19",6.9562],["2026-01-20",6.9535],["2026-01-21",6.9594],["2026-01-22",6.9631],["2026-01-23",6.9473],["2026-01-26",6.948],["2026-01-27",6.9314],["2026-01-28",6.9426],["2026-01-29",6.944],["2026-01-30",6.9563],["2026-02-02",6.9416],["2026-02-03",6.9337],["2026-02-04",6.9402],["2026-02-05",6.9401],["2026-02-06",6.9288],["2026-02-09",6.9144],["2026-02-10",6.912],["2026-02-11",6.9079],["2026-02-12",6.898],["2026-02-13",6.9009],["2026-02-16",6.8822],["2026-02-17",6.8851],["2026-02-18",6.8906],["2026-02-19",6.898],["2026-02-20",6.896],["2026-02-23",6.8889],["2026-02-24",6.8787],["2026-02-25",6.8538],["2026-02-26",6.8423],["2026-02-27",6.8599],["2026-03-02",6.9002],["2026-03-03",6.9167],["2026-03-04",6.8925],["2026-03-05",6.917],["2026-03-06",6.9073],["2026-03-09",6.8854],["2026-03-10",6.8802],["2026-03-11",6.8755],["2026-03-12",6.8801],["2026-03-13",6.9051],["2026-03-16",6.8867],["2026-03-17",6.8824],["2026-03-18",6.9007],["2026-03-19",6.8783],["2026-03-20",6.9059],["2026-03-23",6.8846],["2026-03-24",6.891],["2026-03-25",6.9018],["2026-03-26",6.9184],["2026-03-27",6.9203],["2026-03-30",6.915],["2026-03-31",6.8871],["2026-04-01",6.8757],["2026-04-02",6.8882],["2026-04-03",6.8856],["2026-04-06",6.873],["2026-04-07",6.8546],["2026-04-08",6.8315],["2026-04-09",6.8269],["2026-04-10",6.8253],["2026-04-13",6.8162],["2026-04-14",6.8093],["2026-04-15",6.817],["2026-04-16",6.8212],["2026-04-17",6.8135],["2026-04-20",6.8148],["2026-04-21",6.8272],["2026-04-22",6.8308],["2026-04-23",6.8343],["2026-04-24",6.8333],["2026-04-27",6.8249],["2026-04-28",6.8394],["2026-04-29",6.8461],["2026-04-30",6.8307],["2026-05-01",6.8297],["2026-05-04",6.8306],["2026-05-05",6.827],["2026-05-06",6.8132],["2026-05-07",6.8078],["2026-05-08",6.795],["2026-05-11",6.7919],["2026-05-12",6.7901],["2026-05-13",6.7867],["2026-05-14",6.7867],["2026-05-15",6.8122],["2026-05-18",6.7982],["2026-05-19",6.8158],["2026-05-20",6.8013],["2026-05-21",6.7989],["2026-05-22",6.7964],["2026-05-25",6.7836],["2026-05-26",6.7845],["2026-05-27",6.7784],["2026-05-28",6.7728],["2026-05-29",6.7633],["2026-06-01",6.7637],["2026-06-02",6.7614],["2026-06-03",6.7802],["2026-06-04",6.7766],["2026-06-05",6.791],["2026-06-08",6.7839],["2026-06-09",6.7776],["2026-06-10",6.7821],["2026-06-11",6.7631],["2026-06-12",6.7633],["2026-06-15",6.7582],["2026-06-16",6.757],["2026-06-17",6.776],["2026-06-18",6.7775],["2026-06-19",6.7826],["2026-06-22",6.777],["2026-06-23",6.7948],["2026-06-24",6.8132],["2026-06-25",6.8005],["2026-06-26",6.8041],["2026-06-29",6.8004],["2026-06-30",6.7906],["2026-07-01",6.7936],["2026-07-02",6.7875],["2026-07-03",6.7841],["2026-07-06",6.7942],["2026-07-07",6.8035],["2026-07-08",6.8063],["2026-07-09",6.7956],["2026-07-10",6.7813],["2026-07-13",6.7855],["2026-07-14",6.7729],["2026-07-15",6.7682],["2026-07-16",6.773],["2026-07-17",6.7781],["2026-07-20",6.7692],["2026-07-21",6.7679],["2026-07-22",6.7747],["2026-07-23",6.7771],["2026-07-24",6.7716],["2026-07-27",6.7653],["2026-07-28",6.7711],["2026-07-29",6.7594],["2026-07-30",6.7475],["2026-07-31",6.753],["2026-08-03",6.7581],["2026-08-04",6.748],["2026-08-05",6.7478],["2026-08-06",6.7481],["2026-08-07",6.743],["2026-08-10",6.7462],["2026-08-11",6.7464],["2026-08-12",6.746],["2026-08-13",6.7449],["2026-08-14",6.7443],["2026-08-17",6.7428],["2026-08-18",6.7466],["2026-08-19",6.7312],["2026-08-20",6.7255],["2026-08-21",6.7202],["2026-08-24",6.7216],["2026-08-25",6.7171],["2026-08-26",6.7215],["2026-08-27",6.7193],["2026-08-28",6.7296],["2026-08-31",6.7178],["2026-09-01",6.7221],["2026-09-02",6.7178],["2026-09-03",6.7178],["2026-09-04",6.7079],["2026-09-07",6.7092],["2026-09-08",6.7068],["2026-09-09",6.7064],["2026-09-10",6.7145],["2026-09-11",6.7073],["2026-09-14",6.7095],["2026-09-15",6.7111],["2026-09-16",6.7119],["2026-09-17",6.7032],["2026-09-18",6.6943],["2026-09-21",6.6927],["2026-09-22",6.6985],["2026-09-23",6.7113],["2026-09-24",6.7151],["2026-09-25",6.723],["2026-09-28",6.7126],["2026-09-29",6.7078],["2026-09-30",6.7086],["2026-10-01",6.7136],["2026-10-02",6.7061],["2026-10-05",6.7035],["2026-10-06",6.7013],["2026-10-07",6.7025],["2026-10-08",6.7031],["2026-10-09",6.6927],["2026-10-12",6.6947],["2026-10-13",6.693],["2026-10-14",6.6959],["2026-10-15",6.6894],["2026-10-16",6.6851],["2026-10-19",6.6819],["2026-10-20",6.6745],["2026-10-21",6.6737],["2026-10-22",6.6718],["2026-10-23",6.669],["2026-10-26",6.6676],["2026-10-27",6.6642],["2026-10-28",6.6614],["2026-10-29",6.6564],["2026-10-30",6.6528],["2026-11-02",6.6471],["2026-11-03",6.6693],["2026-11-04",6.6747],["2026-11-05",6.6648],["2026-11-06",6.6738],["2026-11-09",6.6693],["2026-11-10",6.6756],["2026-11-11",6.6739],["2026-11-12",6.6731],["2026-11-13",6.6746],["2026-11-16",6.6647],["2026-11-17",6.667],["2026-11-18",6.6692],["2026-11-19",6.6926],["2026-11-20",6.6737],["2026-11-23",6.6662],["2026-11-24",6.6648],["2026-11-25",6.6678],["2026-11-26",6.6609],["2026-11-27",6.6551],["2026-11-30",6.6538]]}}</script>
 <script>
-(function(){'use strict';
-const ids=['cn','sp','nd','au','mm','bd'];const orig=[30,30,15,10,7.5,7.5];const key='allocation-six-v1';const $=s=>document.querySelector(s);const all=s=>Array.from(document.querySelectorAll(s));const money=n=>'¥'+new Intl.NumberFormat('zh-CN',{minimumFractionDigits:0,maximumFractionDigits:2}).format(Math.abs(n));const pct=n=>(Math.round(n*100)/100).toFixed(2)+'%';let mode='add';
-try{const s=JSON.parse(localStorage.getItem(key)||'null');if(s){if(s.budget!==undefined)$('#budget').value=s.budget;if(s.mode==='all')mode='all';ids.forEach((id,i)=>{const a=$('[data-amount="'+id+'"]'),t=$('[data-target="'+id+'"]');if(s.a&&s.a[id]!==undefined)a.value=s.a[id];if(s.t&&s.t[id]!==undefined)t.value=s.t[id];});}}catch(e){}
-function val(node){let n=Number(node.value);return Number.isFinite(n)&&n>=0?n:NaN;}
-function allocateCents(cents,weights){const z=weights.reduce((a,b)=>a+b,0);if(cents<=0||z<=0)return weights.map(()=>0);const raw=weights.map(w=>cents*w/z);const part=raw.map(Math.floor);let remains=cents-part.reduce((a,b)=>a+b,0);const order=raw.map((v,i)=>({i,fr:v-part[i]})).sort((a,b)=>b.fr-a.fr||a.i-b.i);for(let k=0;k<remains;k++)part[order[k%order.length].i]++;return part;}
-function save(){try{localStorage.setItem(key,JSON.stringify({mode,budget:$('#budget').value,a:Object.fromEntries(ids.map(id=>[id,$('[data-amount="'+id+'"]').value])),t:Object.fromEntries(ids.map(id=>[id,$('[data-target="'+id+'"]').value]))}))}catch(e){}}
-function choose(next){mode=next;$('#mode-add').classList.toggle('selected',mode==='add');$('#mode-all').classList.toggle('selected',mode==='all');$('#mode-add').setAttribute('aria-pressed',String(mode==='add'));$('#mode-all').setAttribute('aria-pressed',String(mode==='all'));render()}
-function render(){
-const amt=ids.map(id=>val($('[data-amount="'+id+'"]'))),target=ids.map(id=>val($('[data-target="'+id+'"]'))),budget=val($('#budget'));const validNum=amt.every(Number.isFinite)&&target.every(Number.isFinite)&&Number.isFinite(budget);const cur=amt.reduce((a,b)=>a+b,0);const next=cur+budget;const sum=target.reduce((a,b)=>a+b,0);
-$('#current-total').textContent=Number.isFinite(cur)?money(cur):'—';$('#future-total').textContent=Number.isFinite(next)?money(next):'—';$('#target-sum').textContent=Number.isFinite(sum)?pct(sum):'—';$('#target-sum').classList.toggle('invalid',Math.abs(sum-100)>0.0001);
-ids.forEach((id,i)=>{const curText=cur>0?pct(amt[i]/cur*100):'—';$('[data-actual="'+id+'"]').textContent=curText;$('[data-actual-desktop="'+id+'"]').textContent=curText;});
-const err= !validNum?'金额和比例必须是有效的非负数字':Math.abs(sum-100)>0.0001?'目标比例合计必须等于 100%':' ';
-$('#error').style.display=err.trim()?'block':'none';$('#error').textContent=err.trim();
-if(err.trim()){ids.forEach(id=>{const r=$('[data-output="'+id+'"]');r.querySelector('.order').textContent='—';r.querySelector('.projected').textContent='—';});$('#result-amount').textContent='—';$('#result-detail').textContent='请调整输入';save();return;}
-const totalCents=Math.round(next*100), budgetCents=Math.round(budget*100), currCents=amt.map(v=>Math.round(v*100));let diffs=[];
-if(mode==='all'){
- const goals=allocateCents(totalCents,target);diffs=goals.map((g,i)=>g-currCents[i]);
-}else{
- const needs=target.map((t,i)=>Math.max(0,totalCents*t/100-currCents[i]));diffs=allocateCents(budgetCents,needs);
+'use strict';
+const ASSETS = [
+  {id:'cn', name:'沪深300ETF', fund:'易方达沪深300ETF', code:'510310', detail:'场内 ETF', exchange:true, original:30, target:30, previous:30, legacy:30, group:'equity', role:'配置境内大盘股，承担 A 股市场波动风险。'},
+  {id:'sp', name:'标普500等权重', fund:'大成标普500等权重指数', code:'096001', detail:'QDII · 人民币 A 类', original:35, target:35, previous:30, legacy:30, group:'equity', role:'配置美股等权重组合，每季恢复等权，降低超大市值公司的集中度。'},
+  {id:'nd', name:'纳斯达克100', fund:'南方纳斯达克100指数发起', code:'021000', detail:'QDII · 人民币 I 类', original:10, target:10, previous:10, legacy:15, group:'equity', role:'增加大型成长股敞口，与等权重组合存在持股重叠。'},
+  {id:'au', name:'黄金ETF', fund:'华安黄金ETF', code:'518880', detail:'场内 ETF', exchange:true, original:10, target:5, previous:10, legacy:10, group:'gold', role:'提供黄金价格敞口，分散单一资产风险。黄金价格亦会下跌。'},
+  {id:'mm', name:'货币市场基金', fund:'易方达货币A', code:'110006', detail:'货币市场基金 · A 类', original:7.5, target:5, previous:5, legacy:7.5, group:'rmb', role:'用于人民币现金管理，为组合提供流动性。'},
+  {id:'bd', name:'短债基金', fund:'华夏短债债券C', code:'004673', detail:'短债基金 · C 类', original:7.5, target:15, previous:15, legacy:7.5, group:'rmb', role:'获取人民币短期债券收益，承担利率和信用风险。'}
+];
+const sum = values => values.reduce((a,b)=>a+b,0);
+const num = new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2});
+const money = cents => '¥'+num.format(cents/100);
+const number = value => num.format(value);
+const percent = value => num.format(value)+'%';
+const change = value => (Math.abs(value)<0.005?'':value>0?'+':'−')+Math.abs(value).toFixed(2)+'%';
+const $ = id => document.getElementById(id);
+function parseField(raw,{allowEmpty=false,limit=Number.MAX_SAFE_INTEGER}={}) {
+  const str=String(raw??'').trim();
+  if(!str) return allowEmpty?0:NaN;
+  if(!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(str)) return NaN;
+  const [whole,frac='']=str.split('.');
+  const units=Number(whole||0)*100+Number(frac.padEnd(2,'0'));
+  return Number.isSafeInteger(units)&&units<=limit?units:NaN;
 }
-let bought=0,sold=0;ids.forEach((id,i)=>{const d=diffs[i];if(d>0)bought+=d;else sold-=d;const r=$('[data-output="'+id+'"]'),action=r.querySelector('.order');action.className='order '+(d>0?'buy':d<0?'sell':'hold');action.innerHTML=d>0?'<small>买入</small>'+money(d/100):d<0?'<small>卖出</small>'+money(d/100):'<small>保持</small>¥0';let after=currCents[i]+d;const p=next>0?(after/100/next*100):0;r.querySelector('.projected').innerHTML=pct(p)+'<small>配置后占比</small>';});
-if(mode==='all'){$('#result-label').textContent='买入 / 卖出';$('#result-amount').textContent=money(bought/100)+' / '+money(sold/100);$('#result-detail').textContent='净新增 '+money((bought-sold)/100)}else{$('#result-label').textContent='本月建议投入';$('#result-amount').textContent=money(bought/100);$('#result-detail').textContent='优先补充低配资产'}save();}
-all('[data-amount],[data-target],#budget').forEach(el=>el.addEventListener('input',render));$('#mode-add').addEventListener('click',()=>choose('add'));$('#mode-all').addEventListener('click',()=>choose('all'));$('#reset').addEventListener('click',()=>{ids.forEach((id,i)=>{$('[data-target="'+id+'"]').value=orig[i]});render()});choose(mode);
-})();
+// Largest remainders allocate integer cents exactly, including ties and large balances.
+function allocate(total,weights) {
+  const denominator=BigInt(sum(weights)), amount=BigInt(total);
+  if(!total||!denominator) return weights.map(()=>0);
+  const parts=weights.map((weight,index)=>{
+    const numerator=amount*BigInt(weight);
+    return {index,cents:Number(numerator/denominator),rest:numerator%denominator};
+  });
+  let remainder=total-sum(parts.map(p=>p.cents));
+  const ranked=[...parts].sort((a,b)=>a.rest===b.rest?a.index-b.index:a.rest>b.rest?-1:1);
+  for(let i=0;i<remainder;i++)ranked[i].cents++;
+  return parts.map(p=>p.cents);
+}
+function planModel(state) {
+  const amounts=ASSETS.map(a=>parseField(state.a[a.id],{allowEmpty:true}));
+  const targets=ASSETS.map(a=>parseField(state.t[a.id],{limit:10000}));
+  const budget=parseField(state.budget,{allowEmpty:true});
+  const current=sum(amounts),total=current+budget,weight=sum(targets);
+  const base={amounts,targets,budget,current,total,weight};
+  if(!amounts.every(Number.isFinite)||!Number.isFinite(budget))
+    return {...base,error:'金额须为非负数，最多保留两位小数。'};
+  if(!Number.isSafeInteger(total))return {...base,error:'组合总金额超出可精确计算的范围。'};
+  if(!targets.every(Number.isFinite))return {...base,error:'请为每只基金填写 0 至 100 之间的目标权重（%），最多保留两位小数。'};
+  if(weight!==10000)return {...base,error:'当前目标权重合计 '+percent(weight/100)+'，调整至 100% 后即可生成计划。'};
+  const goals=allocate(total,targets);
+  const gaps=goals.map((value,i)=>value-amounts[i]);
+  const orders=state.mode==='all'?gaps:allocate(budget,gaps.map(gap=>Math.max(0,gap)));
+  const bought=sum(orders.map(d=>Math.max(d,0))),sold=sum(orders.map(d=>Math.max(-d,0)));
+  const after=amounts.map((a,i)=>a+orders[i]);
+  return {...base,goals,orders,bought,sold,after};
+}
+const STATE_KEY='allocation-portfolio-v4';
+const baseline=()=>({
+  a:Object.fromEntries(ASSETS.map(a=>[a.id,''])),
+  t:Object.fromEntries(ASSETS.map(a=>[a.id,String(a.target)])),
+  budget:'14000',mode:'add'
+});
+function storageRead(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
+function storageWrite(key,data){try{localStorage.setItem(key,JSON.stringify(data));return true}catch{return false}}
+function loadPortfolio(){
+  const state=baseline();
+  const versions=[[STATE_KEY,null],['allocation-portfolio-v3','previous'],['allocation-six-v1','legacy']];
+  for(const [key,defaultField] of versions){
+    const source=storageRead(key);
+    if(!source||typeof source!=='object'||Array.isArray(source))continue;
+    const scalar=value=>typeof value==='string'||typeof value==='number';
+    const useNewDefault=defaultField&&ASSETS.every(a=>source.t?.[a.id]==null||String(source.t[a.id]).trim()!==''&&Number(source.t[a.id])===a[defaultField]);
+    for(const a of ASSETS){
+      if(scalar(source.a?.[a.id]))state.a[a.id]=String(source.a[a.id]);
+      if(!useNewDefault&&scalar(source.t?.[a.id]))state.t[a.id]=String(source.t[a.id]);
+    }
+    if(scalar(source.budget))state.budget=String(source.budget);
+    state.mode=source.mode==='all'?'all':'add';
+    break;
+  }
+  return state;
+}
+
+const MARKETS={
+ cn:{name:'沪深300指数',area:'内地',ticker:'CSI 300',unit:'点',zone:'Asia/Shanghai',qq:'sh000300',w:'000300.SS'},
+ rsp:{name:'标普500等权重 ETF',area:'美国',ticker:'RSP',unit:'美元',zone:'America/New_York',qq:'usRSP.AM'},
+ ndx:{name:'纳斯达克100指数',area:'美国',ticker:'NDX',unit:'点',zone:'America/New_York',qq:'us.NDX',w:'NAS100INDEX'},
+ hk:{name:'恒生指数',area:'香港',ticker:'HSI',unit:'点',zone:'Asia/Hong_Kong',qq:'hkHSI'},
+ eu:{name:'斯托克欧洲600指数',area:'欧洲',ticker:'STOXX 600',unit:'点',zone:'Europe/Paris',anue:'STOXX',w:'STOXX600INDEX'},
+ jp:{name:'日经225指数',area:'日本',ticker:'NIKKEI 225',unit:'点',zone:'Asia/Tokyo',anue:'NKY'},
+ spx:{name:'标普500指数',area:'美国',ticker:'S&P 500',unit:'点',zone:'America/New_York',qq:'us.INX',w:'SPX500INDEX'},
+ fx:{name:'美元兑离岸人民币',ticker:'USD/CNH',unit:'元',zone:'UTC',w:'USDCNH.OTC'}
+};
+const stockRows=['cn','rsp','ndx','hk','eu','jp'];
+const seriesKeys=Object.keys(MARKETS);
+const PERIODS=[5,20,60,180,250];
+const quoteNumber=new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const MIN_HISTORY=Math.max(...PERIODS)+1;
+const HISTORY_LIMIT=390;
+const QUOTE_KEY='allocation-market-daily-v4';
+const marketPrefs=storageRead('allocation-view-v1')||{};
+const view={id:stockRows.includes(marketPrefs.id)?marketPrefs.id:'cn',n:PERIODS.includes(marketPrefs.n)?marketPrefs.n:20,bench:marketPrefs.bench!==false};
+const series={},origins={};
+let busy=false,lastCheck=0,cursor=null;
+const last=list=>list[list.length-1];
+const TZ_FORMAT={};
+function dateIn(zone,time=Date.now()){
+  if(!TZ_FORMAT[zone]) TZ_FORMAT[zone]=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'});
+  return TZ_FORMAT[zone].format(new Date(time));
+}
+function shTime(t,full=false){
+  if(!Number.isFinite(t))return '—';
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(t));
+  return full?dateIn('Asia/Shanghai',t)+' '+parts:parts;
+}
+function cleanBars(rows,id){
+  const today=dateIn(MARKETS[id].zone), days=new Map();
+  for(const row of rows??[]){
+    if(!Array.isArray(row))continue;
+    const [d,raw]=row,price=Number(raw);
+    if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>today||!Number.isFinite(price)||price<=0)continue;
+    const parsed=new Date(d+'T12:00:00Z');
+    if(!Number.isFinite(parsed.valueOf())||parsed.toISOString().slice(0,10)!==d)continue;
+    const day=parsed.getUTCDay();
+    if(day>0&&day<6)days.set(d,price);
+  }
+  return [...days].sort((a,b)=>a[0].localeCompare(b[0])).slice(-HISTORY_LIMIT);
+}
+const goodTime=t=>typeof t==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t)?t:'';
+function cleanRecord(raw,id){
+  if(!raw||!Array.isArray(raw.bars))return null;
+  const bars=cleanBars(raw.bars,id);
+  if(!bars.length)return null;
+  const fetched=Number(raw.fetched);
+  if(!Number.isFinite(fetched)||fetched<=0||fetched>Date.now()+900000)return null;
+  const sources=['腾讯财经','华尔街见闻','钜亨网','日经指数','STOXX'];
+  if(!sources.includes(raw.source))return null;
+  const archiveThrough=typeof raw.archiveThrough==='string'&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(raw.archiveThrough)&&raw.archiveThrough<=last(bars)[0]?raw.archiveThrough:'';
+  return {bars,quoteTime:goodTime(raw.quoteTime),fetched,source:raw.source,archiveThrough};
+}
+function compareRecords(a,b){
+  const dateDiff=last(a.bars)[0].localeCompare(last(b.bars)[0]);if(dateDiff)return dateDiff;
+  if(a.quoteTime&&b.quoteTime&&a.quoteTime!==b.quoteTime)return a.quoteTime.localeCompare(b.quoteTime);
+  return a.fetched-b.fetched;
+}
+function loadQuotes(){
+  const embedded=JSON.parse($('history-data').textContent),cache=storageRead(QUOTE_KEY)||{};
+  for(const id of seriesKeys){
+    const base=cleanRecord(embedded[id],id),saved=cleanRecord(cache[id],id);
+    if(base){series[id]=base;origins[id]='快照'}else{origins[id]='无数据'}
+    if(saved&&(!base||compareRecords(saved,base)>=0)){
+      try{acceptQuote(id,saved);origins[id]='缓存'}catch{/* Keep the embedded history. */}
+    }
+  }
+}
+async function getJSON(url){
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8500);
+  try{
+    const res=await fetch(url,{mode:'cors',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal});
+    if(!res.ok)throw Error('HTTP '+res.status);
+    return await res.json();
+  }finally{clearTimeout(timeout)}
+}
+async function fromTencent(id,code){
+  const j=await getJSON('https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param='+encodeURIComponent(code)+',day,,,'+HISTORY_LIMIT);
+  const book=j?.data?.[code];
+  if(Number(j.code)!==0||!Array.isArray(book?.day))throw Error('无有效行情');
+  const bars=cleanBars(book.day.map(row=>[row[0],row[2]]),id);
+  let quoteTime='';
+  const q=book.qt?.[code];
+  // Some Tencent index responses attach another security's quote to correct daily bars.
+  // The bar supplies the price. Only attach a matching instrument's timestamp.
+  const quotedCode=String(q?.[2]||'').toUpperCase();
+  if(bars.length&&quotedCode===code.replace(/^(sh|hk|us)/,'').toUpperCase()){
+    const match=String(q[30]||'').replace(/[^0-9]/g,'').match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(?:\d{2})?$/);
+    if(match){
+      const date=match[1]+'-'+match[2]+'-'+match[3],tail=last(bars),price=Number(q[3]);
+      if(date===tail[0]&&price>0&&Math.abs(price-tail[1])/tail[1]<.00001)quoteTime=goodTime(match[4]+':'+match[5]);
+    }
+  }
+  return {bars,quoteTime,source:'腾讯财经',fetched:Date.now()};
+}
+async function fromAnue(id,code){
+  const symbol='GI:'+code+':INDEX',now=Math.floor(Date.now()/1000);
+  // This endpoint uses a descending time range (from is the more recent bound).
+  const params=new URLSearchParams({resolution:'D',symbol,from:String(now),to:String(now-650*86400),quote:'1'});
+  const j=await getJSON('https://ws.api.cnyes.com/ws/api/v1/charting/history?'+params);
+  const d=j?.data;
+  if(d?.s!=='ok'||d.quote?.['0']!==symbol||!Array.isArray(d.t)||!Array.isArray(d.c)||d.t.length!==d.c.length)throw Error('标的或日线不匹配');
+  const today=dateIn(MARKETS[id].zone);
+  const bars=[];
+  for(let i=0;i<d.t.length;i++){
+    const time=Number(d.t[i]);
+    if(!Number.isFinite(time)||time<=0||time>1e11)continue;
+    const day=new Date(time*1000).toISOString().slice(0,10),p=Number(d.c[i]);
+    // Some markets insert today's prior close before they have any new quotes.
+    if(day===today&&p===Number(d.quote['21'])&&['o','h','l'].every(k=>Number(d[k]?.[i])===p))continue;
+    bars.push([day,p]);
+  }
+  return {bars:cleanBars(bars,id),quoteTime:'',source:'钜亨网',fetched:Date.now()};
+}
+async function fromWallstreet(id,code){
+  const query=new URLSearchParams({prod_code:code,tick_count:String(HISTORY_LIMIT),period_type:'86400',fields:'tick_at,close_px'});
+  const j=await getJSON('https://api-ddc-wscn.awtmt.com/market/kline?'+query);
+  const fields=j?.data?.fields||[],rows=j?.data?.candle?.[code]?.lines;
+  const ti=fields.indexOf('tick_at'),ci=fields.indexOf('close_px');
+  if(Number(j.code)!==20000||!Array.isArray(rows)||ti<0||ci<0)throw Error('无有效日线');
+  const bars=rows.filter(r=>Number.isFinite(Number(r[ti]))&&r[ti]>0&&r[ti]<1e11).map(r=>[new Date(Number(r[ti])*1000).toISOString().slice(0,10),r[ci]]);
+  return {bars:cleanBars(bars,id),quoteTime:'',source:'华尔街见闻',fetched:Date.now()};
+}
+function continuousTail(sorted){
+  // A long break is an interruption in the feed. Never count it as one session.
+  let start=sorted.length-1;
+  while(start>0&&Date.parse(sorted[start][0])-Date.parse(sorted[start-1][0])<=16*86400000)start--;
+  return sorted.slice(start).slice(-HISTORY_LIMIT);
+}
+function acceptQuote(id,received){
+  const fresh=cleanRecord(received,id),prior=series[id];
+  if(!fresh)throw Error('空序列');
+  if(prior){
+    const earlier=new Map(prior.bars.slice(0,-1));
+    const common=fresh.bars.slice(0,-1).reverse().find(([date])=>earlier.has(date));
+    if(common&&Math.abs(common[1]/earlier.get(common[0])-1)>.05)throw Error('同日历史点位不一致');
+    if(compareRecords(fresh,prior)<0){
+      const start=prior.bars[0][0];
+      if(!common||prior.bars.length>=MIN_HISTORY||fresh.bars[0][0]>=start)throw Error('来源早于现有行情');
+      const prefix=fresh.bars.filter(([day])=>day<start);
+      const joined=continuousTail([...prefix,...prior.bars]);
+      if(joined.length<=prior.bars.length)throw Error('历史行情缺少连续区间');
+      series[id]={...prior,bars:joined};
+      return false;
+    }
+    const previousEnd=last(prior.bars);
+    const incomingEnd=last(fresh.bars);
+    const archive=prior.archiveThrough||'';
+    const priorDates=new Set(prior.bars.map(([day])=>day));
+    const overlap=fresh.bars.some(([day])=>priorDates.has(day));
+    const merged=new Map(overlap?prior.bars:[]);
+    for(const [date,price] of fresh.bars){
+      if(!overlap||date>archive)merged.set(date,price);
+    }
+    fresh.bars=continuousTail([...merged].sort((a,b)=>a[0].localeCompare(b[0])));
+    if(archive&&incomingEnd[0]===archive&&previousEnd[0]===archive){
+      fresh.source=prior.source;
+      fresh.quoteTime=prior.quoteTime;
+    }
+    if(archive>fresh.archiveThrough)fresh.archiveThrough=archive;
+  }else{
+    fresh.bars=continuousTail(fresh.bars);
+  }
+  series[id]=fresh;origins[id]='在线';
+  return true;
+}
+function expectedToday(id){
+  const info=MARKETS[id],day=dateIn(info.zone),weekday=new Date(day+'T12:00:00Z').getUTCDay();
+  if(weekday===0||weekday===6)return false;
+  if(id==='fx')return true;
+  const hm=new Intl.DateTimeFormat('en-GB',{timeZone:info.zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
+  const open=id==='eu'||id==='jp'?'09:00':'09:30';
+  return hm>=open;
+}
+async function updateQuote(id){
+  const info=MARKETS[id],sources=[];
+  if(info.anue)sources.push(()=>fromAnue(id,info.anue));
+  if(info.qq)sources.push(()=>fromTencent(id,info.qq));
+  if(info.w)sources.push(()=>fromWallstreet(id,info.w));
+  let verified=false;
+  for(const read of sources){
+    try{
+      const fresh=await read();
+      verified=acceptQuote(id,fresh)||verified;
+      if(verified&&windowData(id,MIN_HISTORY-1)&&(!expectedToday(id)||last(series[id].bars)[0]===dateIn(info.zone)))break;
+    }catch{/* Keep a valid first source when an alternate is unavailable or older. */}
+  }
+  if(verified)return true;
+  if(origins[id]==='在线')origins[id]='缓存';
+  return false;
+}
+async function refreshMarkets(){
+  if(busy)return;
+  busy=true;lastCheck=Date.now();$('refresh').disabled=true;
+  $('data-status').textContent='正在核对行情…';
+  try{
+    const results=await Promise.allSettled(seriesKeys.map(updateQuote));
+    const successes=results.filter(r=>r.status==='fulfilled'&&r.value).length;
+    if(successes)storageWrite(QUOTE_KEY,series);
+    lastCheck=Date.now();
+    const msg=successes===seriesKeys.length?'全部行情已核对':successes?'已核对 '+successes+'/'+seriesKeys.length+' 项行情':'联网核对未成功';
+    $('data-status').textContent=msg+' · 北京时间 '+shTime(lastCheck);
+  }finally{busy=false;$('refresh').disabled=false;renderMarket()}
+}
+function age(id){const s=series[id];return s?(Date.parse(dateIn(MARKETS[id].zone))-Date.parse(last(s.bars)[0]))/86400000:Infinity}
+const sourceState={'在线':'联网核对','快照':'内置快照','缓存':'本地缓存','无数据':'暂无报价'};
+function originLabel(id){return sourceState[origins[id]]+(series[id]&&age(id)>5?' · 报价较早':'')}
+function windowData(id,n){
+  const bars=series[id]?.bars;if(!bars||bars.length<=n)return null;
+  const slice=bars.slice(-n-1),start=slice[0][1];
+  const calendarDays=(Date.parse(last(slice)[0])-Date.parse(slice[0][0]))/86400000;
+  if(calendarDays>n*1.65+15)return null;
+  return slice.map(([d,p])=>({d,p,r:(p/start-1)*100}));
+}
+function direction(value){return !Number.isFinite(value)||Math.abs(value)<.005?'flat':value>0?'up':'down'}
+function tone(el,value){el.classList.remove('up','down','flat');el.classList.add(direction(value))}
+function saveView(){storageWrite('allocation-view-v1',view)}
+function makeMarketRows(){
+  $('region-rows').innerHTML=stockRows.map(id=>'<button type="button" class="region-row" id="region-'+id+'" data-region="'+id+'"><span class="region-left"><span class="region-area">'+MARKETS[id].area+'</span><strong>'+MARKETS[id].name+'</strong></span><span class="region-right"><span class="region-perf"></span><span class="region-detail"></span></span></button>').join('');
+  for(const row of $('region-rows').children)row.addEventListener('click',()=>{view.id=row.dataset.region;cursor=null;saveView();renderMarket()});
+}
+function renderMarket(){
+  const n=view.n,id=view.id,info=MARKETS[id],s=series[id],window=windowData(id,n),end=window&&last(window);
+  $('selected-name').textContent=info.name;$('line-name').textContent=info.name;$('selected-code').textContent=info.ticker;
+  $('period-label').textContent='近'+n+'个交易日涨跌幅';
+  $('selected-change').textContent=end?change(end.r):'—';tone($('selected-change'),end?.r);
+  $('level-label').textContent=info.unit==='点'?'最新点位':'最新市价';
+  $('selected-level').textContent=s?quoteNumber.format(last(s.bars)[1])+' '+info.unit:'—';
+  $('benchmark').checked=view.bench;
+  const reference=windowData('spx',n),refStatus=originLabel('spx');
+  $('bench-day').textContent=reference?last(reference).d.slice(5)+(refStatus==='联网核对'?'':' · '+refStatus):'区间数据不足';
+  $('bench-day').hidden=!view.bench;
+  $('return-heading').textContent=n+'日涨跌幅';
+  for(const el of document.querySelectorAll('[data-period]'))el.setAttribute('aria-pressed',String(+el.dataset.period===n));
+  for(const key of stockRows){
+    const row=$('region-'+key),hist=windowData(key,n),final=hist&&last(hist),value=row.querySelector('.region-perf');
+    row.setAttribute('aria-pressed',String(key===id));
+    value.textContent=final?change(final.r):'—';tone(value,final?.r);
+    const date=series[key]?last(series[key].bars)[0].slice(5):'';
+    const status=originLabel(key);
+    row.querySelector('.region-detail').textContent=[date,status==='联网核对'?'':status].filter(Boolean).join(' · ');
+    row.setAttribute('aria-label',MARKETS[key].area+' '+MARKETS[key].name+'，'+n+'日涨跌幅 '+value.textContent+'，查看走势');
+  }
+  $('chart-range').textContent=window?window[0].d+' 至 '+end.d:'区间行情数据不足';
+  $('chart-stamp').textContent=s?(s.quoteTime?'报价时间 '+s.quoteTime+'（当地）':'日线报价'):'';
+  $('chart-origin').textContent=originLabel(id);
+  const fx=windowData('fx',n),fxEnd=fx&&last(fx),latestFX=series.fx&&last(series.fx.bars);
+  $('fx-value').textContent=latestFX?latestFX[1].toFixed(4):'—';
+  $('fx-period').textContent=n+'日';
+  $('fx-change').textContent=fxEnd?change(fxEnd.r):'—';
+  tone($('fx-change'),fxEnd?.r);
+  $('source-table').innerHTML='';
+  for(const key of seriesKeys){
+    const div=document.createElement('div'),title=document.createElement('span'),detail=document.createElement('small'),v=series[key];
+    title.textContent=MARKETS[key].name;detail.textContent=v?'报价 '+last(v.bars)[0]+' · '+v.source+' · '+originLabel(key)+' · 获取于 '+shTime(v.fetched,true)+'（北京）':'暂无有效报价';
+    div.append(title,detail);$('source-table').append(div);
+  }
+  drawChart();
+}
+const svgNS='http://www.w3.org/2000/svg';
+function svgEl(name,attrs,parent,content){
+  const el=document.createElementNS(svgNS,name);
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));
+  if(content!==undefined)el.textContent=content;
+  parent.append(el);return el;
+}
+function tickStep(range){
+  const approximate=range/4,power=10**Math.floor(Math.log10(approximate)),v=approximate/power;
+  return (v<=1?1:v<=2?2:v<=2.5?2.5:v<=5?5:10)*power;
+}
+let chartGeometry=null;
+function drawChart(){
+  const svg=$('market-chart'),wrap=$('chart-wrap'),w=Math.max(200,wrap.clientWidth||560),h=wrap.clientHeight||186;
+  const primary=windowData(view.id,view.n),bench=view.bench?windowData('spx',view.n):null;
+  svg.replaceChildren();svg.setAttribute('viewBox','0 0 '+w+' '+h);chartGeometry=null;$('chart-tip').hidden=true;
+  if(!primary){svg.setAttribute('aria-label',MARKETS[view.id].name+'近'+view.n+'个交易日数据不足');return}
+  const values=[0,...primary.map(r=>r.r),...(bench||[]).map(r=>r.r)];
+  let lo=Math.min(...values),hi=Math.max(...values);if(hi-lo<.2){hi+=.1;lo-=.1}
+  const step=tickStep((hi-lo)*1.04);lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+  if(hi===lo)hi+=step;
+  const left=5,right=w-51,top=11,bottom=h-25,n=view.n;
+  const X=i=>left+i/n*(right-left),Y=p=>bottom-(p-lo)/(hi-lo)*(bottom-top);
+  for(let i=0;i<=Math.round((hi-lo)/step);i++){
+    const v=lo+i*step,y=Y(v),zero=Math.abs(v)<1e-8;
+    svgEl('line',{x1:left,y1:y,x2:right,y2:y,stroke:zero?'#b4beca':'#e2e7ed','stroke-dasharray':zero?'':'3 4'},svg);
+    const label=(Math.abs(v)<1e-7?'0':(v>0?'+':'−')+Number(Math.abs(v).toFixed(3)))+'%';
+    svgEl('text',{x:right+7,y:y+4,fill:'var(--muted)','font-size':12},svg,label);
+  }
+  const points=arr=>arr.map((r,i)=>(i?'L':'M')+X(i).toFixed(2)+','+Y(r.r).toFixed(2)).join(' ');
+  const gradient=svgEl('linearGradient',{id:'area-grad',x1:'0',y1:'0',x2:'0',y2:'1'},svgEl('defs',{},svg));
+  svgEl('stop',{offset:'0%','stop-color':'var(--plot)','stop-opacity':'.10'},gradient);
+  svgEl('stop',{offset:'100%','stop-color':'var(--plot)','stop-opacity':'.018'},gradient);
+  svgEl('path',{d:points(primary)+' L'+right+','+Y(0)+' L'+left+','+Y(0)+' Z',fill:'url(#area-grad)'},svg);
+  if(bench)svgEl('path',{d:points(bench),fill:'none',stroke:'var(--benchmark)','stroke-width':1.8,'stroke-dasharray':'5 5','stroke-linejoin':'round'},svg);
+  svgEl('path',{d:points(primary),fill:'none',stroke:'var(--plot)','stroke-width':2.6,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
+  svgEl('circle',{cx:right,cy:Y(last(primary).r),r:4.3,class:direction(last(primary).r),fill:'currentColor',stroke:'white','stroke-width':1.5},svg);
+  const markCount=w<430?3:(n===5?6:5);
+  for(let j=0;j<markCount;j++){
+    const i=Math.round(j*n/(markCount-1)),date=primary[i].d;
+    const label=n>=180?date.slice(2,7).replace('-','.') : date.slice(5);
+    svgEl('text',{x:X(i),y:h-4,fill:'var(--muted)','font-size':12,'text-anchor':j===0?'start':j===markCount-1?'end':'middle'},svg,label);
+  }
+  const group=svgEl('g',{'pointer-events':'none'},svg);
+  chartGeometry={w,h,left,right,top,bottom,X,Y,n,primary,bench,group};
+  svg.setAttribute('aria-label',MARKETS[view.id].name+'近'+n+'个交易日涨跌幅 '+change(last(primary).r)+'。左右键查看区间内各日累计涨跌幅，Esc 退出。');
+  if(cursor!==null)showCursor(cursor);
+}
+function showCursor(i){
+  if(!chartGeometry)return;
+  const g=chartGeometry;
+  i=Math.min(g.n,Math.max(0,i));cursor=i;
+  const p=g.primary[i],b=g.bench?.[i],x=g.X(i),tip=$('chart-tip');
+  g.group.replaceChildren();
+  svgEl('line',{x1:x,x2:x,y1:g.top,y2:g.bottom,stroke:'#777d81','stroke-dasharray':'3 3'},g.group);
+  svgEl('circle',{cx:x,cy:g.Y(p.r),r:4.3,class:direction(p.r),fill:'currentColor',stroke:'white','stroke-width':1.5},g.group);
+  tip.replaceChildren();
+  function appendPoint(name,point){
+    const row=document.createElement('div'),label=document.createElement('span'),date=document.createElement('time'),value=document.createElement('strong');
+    label.textContent=name;date.dateTime=point.d;date.textContent=point.d;value.textContent=change(point.r);tone(value,point.r);
+    row.append(label,date,value);tip.append(row);
+  }
+  appendPoint(MARKETS[view.id].name,p);
+  if(b)appendPoint(MARKETS.spx.name,b);
+  tip.hidden=false;
+  tip.style.left=Math.max(1,Math.min(g.w-tip.offsetWidth-2,x+9))+'px';tip.style.top='1px';
+}
+function hideCursor(){cursor=null;$('chart-tip').hidden=true;chartGeometry?.group.replaceChildren()}
+function initMarket(){
+  loadQuotes();makeMarketRows();renderMarket();
+  $('data-status').textContent='正在核对行情…';
+  for(const el of document.querySelectorAll('[data-period]'))el.addEventListener('click',()=>{view.n=+el.dataset.period;cursor=null;saveView();renderMarket()});
+  $('benchmark').addEventListener('change',e=>{view.bench=e.target.checked;saveView();renderMarket()});
+  $('refresh').addEventListener('click',refreshMarkets);
+  const svg=$('market-chart');
+  function inspect(e){if(!chartGeometry)return;const g=chartGeometry,rect=svg.getBoundingClientRect();showCursor(Math.round(((e.clientX-rect.left)*g.w/rect.width-g.left)/(g.right-g.left)*g.n))}
+  svg.addEventListener('pointermove',inspect);svg.addEventListener('pointerdown',inspect);svg.addEventListener('pointerleave',hideCursor);svg.addEventListener('blur',hideCursor);
+  svg.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){hideCursor();return}
+    if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
+    e.preventDefault();showCursor(e.key==='Home'?0:e.key==='End'?view.n:cursor===null?(e.key==='ArrowRight'?0:view.n):cursor+(e.key==='ArrowRight'?1:-1));
+    if(!$('chart-tip').hidden)$('announcer').textContent=$('chart-tip').innerText;
+  });
+  if('ResizeObserver'in window)new ResizeObserver(drawChart).observe($('chart-wrap'));else window.addEventListener('resize',drawChart);
+  const onVisible=()=>{if(!document.hidden&&Date.now()-lastCheck>=60000)refreshMarkets()};
+  document.addEventListener('visibilitychange',onVisible);window.addEventListener('pageshow',onVisible);window.addEventListener('online',()=>{if(!document.hidden)refreshMarkets()});
+  setInterval(()=>{if(!document.hidden&&Date.now()-lastCheck>=295000)refreshMarkets()},300000);
+  refreshMarkets();
+}
+
+const state=loadPortfolio();
+function normalizedInput(value){
+  const s=String(value??'').normalize('NFKC').trim();
+  return /^\d{1,3}(,\d{3})+(\.\d{0,2})?$/.test(s)?s.replaceAll(',',''):s;
+}
+function budgetDisplay(){
+  const units=parseField(state.budget,{allowEmpty:true});
+  $('budget').value=state.budget===''?'':Number.isFinite(units)?number(units/100):state.budget;
+}
+function buildPortfolio(){
+  $('asset-legend').innerHTML=ASSETS.map(a=>'<li><span class="name">'+a.name+'</span><b id="legend-'+a.id+'"></b></li>').join('');
+  $('weight-history').innerHTML=ASSETS.map(a=>'<tr><td>'+a.name+'</td><td>'+percent(a.original)+'</td><td><strong>'+percent(a.target)+'</strong></td><td>'+a.role+'</td></tr>').join('');
+  $('plan-rows').innerHTML=ASSETS.map(a=>`<div class="plan-row">
+    <div class="plan-name"><div><b>${a.fund}</b><small>${a.code} · ${a.detail}</small></div></div>
+    <div class="amount-cell"><label class="mobile-label" for="amt-${a.id}">持仓市值（元）</label><div class="field"><input class="num-input" id="amt-${a.id}" data-amount="${a.id}" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="${a.name}持仓市值，元"></div></div>
+    <div class="target-cell"><label class="mobile-label" for="target-${a.id}">目标权重</label><div class="field target-field"><input class="num-input" id="target-${a.id}" data-target="${a.id}" type="text" inputmode="decimal" autocomplete="off" aria-label="${a.name}目标权重，百分比"><span>%</span></div></div>
+    <div class="current-cell"><span class="mobile-label">当前</span><span class="current-weight" id="now-${a.id}"></span></div>
+    <div class="order-cell"><span class="order-val" id="order-${a.id}"></span></div>
+    <div class="after-cell"><span class="mobile-label">调整后</span><span class="after-weight" id="after-${a.id}"></span></div>
+   </div>`).join('');
+  for(const a of ASSETS){
+    const amount=$('amt-'+a.id),target=$('target-'+a.id);
+    amount.value=state.a[a.id];target.value=state.t[a.id];
+    amount.addEventListener('input',()=>{state.a[a.id]=normalizedInput(amount.value);renderPlan()});
+    target.addEventListener('input',()=>{state.t[a.id]=normalizedInput(target.value);renderPlan()});
+  }
+  budgetDisplay();
+  $('budget').addEventListener('focus',e=>{e.target.value=state.budget;e.target.select()});
+  $('budget').addEventListener('input',e=>{state.budget=normalizedInput(e.target.value);renderPlan()});
+  $('budget').addEventListener('blur',budgetDisplay);
+  for(const el of document.querySelectorAll('[data-mode]'))el.addEventListener('click',()=>{state.mode=el.dataset.mode;renderPlan()});
+  $('reset-target').addEventListener('click',()=>{
+    for(const a of ASSETS){state.t[a.id]=String(a.target);$('target-'+a.id).value=state.t[a.id]}
+    renderPlan();$('announcer').textContent='已恢复六只基金的默认目标权重。';
+  });
+  renderPlan();
+}
+function renderRing(model){
+  const svg=$('donut-svg'),valid=model.weight===10000&&model.targets.every(Number.isFinite);
+  svg.replaceChildren();
+  const circle={cx:100,cy:100,r:81,pathLength:100,fill:'none','stroke-width':12};
+  svgEl('circle',{...circle,stroke:'var(--ring-track)'},svg);
+  ASSETS.forEach((a,i)=>{
+    const target=model.targets[i]/100;
+    $('legend-'+a.id).textContent=Number.isFinite(target)?percent(target):'—';
+  });
+  const equity=sum(model.targets.filter((v,i)=>ASSETS[i].group==='equity'))/100;
+  if(valid&&equity>0){
+    svgEl('circle',{...circle,stroke:'var(--ring)','stroke-dasharray':equity+' '+(100-equity),transform:'rotate(-90 100 100)'},svg);
+  }
+  $('equity-num').textContent=valid?number(equity):'—';$('equity-unit').hidden=!valid;
+  $('allocation-caption').textContent=valid?'黄金 '+percent(model.targets[3]/100)+'  ·  人民币货币基金与短债基金 '+percent((model.targets[4]+model.targets[5])/100):'请在再平衡计划中将目标权重合计调整为 100%。';
+  $('stress').textContent=valid?((equity?'−':'')+number(equity*.3)+'%'):'—';
+  $('stress-amount').textContent=valid?number(equity*300)+' 元':'—';
+}
+function setOrder(el,d,asset){
+  el.replaceChildren();el.className='order-val';
+  if(d==null){el.textContent='—';return}
+  if(d===0){el.textContent='无需调整';el.classList.add('hold');return}
+  const actions=asset.exchange?['买入','卖出']:['申购','赎回'];
+  const verb=document.createElement('small');verb.textContent=actions[d>0?0:1];el.append(verb,document.createTextNode(money(Math.abs(d))));
+  el.classList.add(d>0?'buy':'sell');
+}
+function renderPlan(){
+  const m=planModel(state),validMoney=v=>Number.isSafeInteger(v)&&v>=0;
+  $('current-amount').textContent=validMoney(m.current)?money(m.current):'—';
+  $('future-amount').textContent=validMoney(m.total)?money(m.total):'—';
+  $('budget').setAttribute('aria-invalid',String(!validMoney(m.budget)));
+  $('target-sum').textContent=Number.isFinite(m.weight)?percent(m.weight/100):'—';
+  for(const el of document.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',String(el.dataset.mode===state.mode));
+  let note=state.mode==='all'?'按目标权重调整持仓':'按低配金额分配';
+  if(!m.error&&m.current>0){
+    const gaps=m.targets.map((target,i)=>target/100-100*m.amounts[i]/m.current);
+    const largest=Math.max(...gaps),asset=ASSETS[gaps.indexOf(largest)];
+    note=largest>=.01?asset.name+'低于目标 '+number(largest)+' 个百分点':'各项权重接近目标';
+  }else if(!m.error&&m.budget>0){note='按目标权重分配新增资金'}
+  $('plan-mode-note').textContent=note;
+  ASSETS.forEach((a,i)=>{
+    $('amt-'+a.id).setAttribute('aria-invalid',String(!validMoney(m.amounts[i])));
+    $('target-'+a.id).setAttribute('aria-invalid',String(!Number.isFinite(m.targets[i])));
+    $('now-'+a.id).textContent=m.current>0&&validMoney(m.current)?percent(100*m.amounts[i]/m.current):'—';
+    setOrder($('order-'+a.id),m.orders?.[i],a);
+    $('after-'+a.id).textContent=!m.error&&m.total>0?percent(100*m.after[i]/m.total):'—';
+  });
+  $('plan-error').hidden=!m.error;$('plan-error').textContent=m.error||'';
+  $('cash-account').textContent=m.error?'':state.mode==='all'?'计划增配 '+money(m.bought)+' · 计划减配 '+money(m.sold):'本期计划投入 '+money(m.bought);
+  renderRing(m);
+  storageWrite(STATE_KEY,state);
+}
+function attachDialog(buttonId,dialogId){
+  const dialog=$(dialogId),trigger=$(buttonId);
+  trigger.addEventListener('click',()=>{dialog.showModal();dialog.scrollTop=0});
+  dialog.querySelector('.close-dialog').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',e=>{
+    if(e.target!==dialog)return;const b=dialog.getBoundingClientRect();
+    if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();
+  });
+  dialog.addEventListener('close',()=>trigger.focus({preventScroll:true}));
+}
+function navState(){
+  const links=[...document.querySelectorAll('nav a')],targets=links.map(a=>document.querySelector(a.hash));
+  let pending=false;
+  const update=()=>{
+    pending=false;let selected=0;
+    if(window.scrollY>2){
+      targets.forEach((el,i)=>{if(el.getBoundingClientRect().top<innerHeight*.35)selected=i});
+      if(window.scrollY+innerHeight>=document.documentElement.scrollHeight-2)selected=links.length-1;
+    }
+    links.forEach((a,i)=>{a.classList.toggle('current',i===selected);if(i===selected)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+  };
+  window.addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(update)}},{passive:true});update();
+}
+$('today').dateTime=dateIn('Asia/Shanghai');
+$('today').textContent=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric'}).format(new Date());
+attachDialog('open-rationale','rationale');attachDialog('open-method','method');
+buildPortfolio();initMarket();navState();
+
 </script>
-</body>
-</html>
+</body></html>
