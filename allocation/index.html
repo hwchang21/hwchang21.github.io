@@ -403,6 +403,32 @@ h1{font-size:clamp(2.1rem,3.1vw,2.85rem);line-height:1.14;letter-spacing:-.045em
 @media(max-width:690px){#region-rows .region-row[aria-pressed="true"]{padding-left:8px}.macro-head,.macro-bottom{padding:11px 14px}.macro-bottom .data-state{text-align:left}}
 @media(max-width:510px){.policy-refs{grid-template-columns:1fr}.macro-head>span{font-size:.75rem}.macro-card summary{grid-template-columns:minmax(0,1fr);gap:6px;padding:11px 12px}.macro-title{display:grid;gap:1px}.macro-title b{font-size:.83rem}.macro-value{align-self:start;min-height:31px}.spark{height:22px}.macro-meta{display:grid;gap:2px}.macro-meta>span{font-size:.72rem}.macro-value small{font-size:.72rem}}
 @media(prefers-reduced-motion:reduce){#region-rows:before,.macro-meta>span:after{transition:none}}
+
+/* Optional channel breakdowns share the existing asset rows. */
+.fund-line{display:flex;align-items:center;gap:3px 10px;flex-wrap:wrap}
+.plan-name,.plan-name>div,.order-cell{min-width:0}
+.parts-btn{padding:3px 0;color:var(--navy);font-size:.76rem;text-decoration:underline;text-decoration-color:#afbdcc;text-underline-offset:3px}
+.plan-name small{line-height:1.45}
+.num-input[readonly]{background:#f0f4f8;border-color:transparent;color:var(--navy);cursor:pointer}
+.plan-row>.parts{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr .9fr auto;gap:10px 24px;text-align:left;align-items:end;background:#f5f8fa;border-block:1px solid var(--rule);padding:14px 20px}
+.plan-row:has(.parts:not([hidden])){padding-block:13px;row-gap:12px}
+.parts label,.parts-total{display:grid;min-width:0;gap:6px;color:var(--dim);font-size:.81rem}
+.parts input{background:white;font-size:.92rem;color:var(--ink)}
+.parts-total b{font-size:1rem;line-height:35px;color:var(--navy);overflow-wrap:anywhere}
+.parts small{grid-column:1/-1;color:var(--muted);font-size:.79rem;line-height:1.65}
+.parts .link-btn{font-size:.8rem;min-height:35px}
+#save-warning{color:var(--error);font-size:.8rem;padding:0 18px 10px}
+@media(max-width:910px){
+ .plan-name{padding-block:5px}.plan-row>.parts{gap:10px}
+}
+@media(max-width:690px){
+ .parts input{font-size:1rem}
+ .plan-name{padding:0}.plan-row>.parts{grid-template-columns:1fr 1fr;padding:12px 10px}
+ .parts label{font-size:.76rem;align-self:stretch;grid-template-rows:1fr auto}
+ .parts .link-btn{justify-self:end}
+ .plan-row .plan-name small{overflow-wrap:anywhere}.fund-line{gap:2px 7px}
+}
+@media(max-width:380px){.plan-row>.parts{grid-template-columns:minmax(0,1fr)}.parts .link-btn{justify-self:start}}
 </style>
 </head>
 <body>
@@ -431,14 +457,14 @@ h1{font-size:clamp(2.1rem,3.1vw,2.85rem);line-height:1.14;letter-spacing:-.045em
     <div class="card-head"><h2 id="allocation-title">目标资产配置</h2><button id="open-rationale" class="link-btn"><svg class="ico"><use href="#i-book"/></svg>配置依据</button></div>
     <div class="allocation-body">
      <div class="donut"><svg viewBox="0 0 200 200" aria-hidden="true" id="donut-svg"><circle cx="100" cy="100" r="81" fill="none" stroke="var(--ring-track)" stroke-width="12"/></svg><div class="donut-label"><div><b id="equity-num">75</b><span id="equity-unit">%</span></div><small>目标权益权重</small></div></div>
-     <ul id="asset-legend" class="asset-legend" aria-label="六只基金的目标比例"></ul>
+     <ul id="asset-legend" class="asset-legend" aria-label="六类资产的目标比例"></ul>
     </div>
     <dl class="strategy-foot"><div><dt>当前权益权重</dt><dd id="overview-current">—</dd></div><div><dt>与目标相差</dt><dd id="overview-drift">—</dd></div></dl>
    </section>
    <section class="capital-card" aria-labelledby="capital-title">
     <div class="card-head"><h2 id="capital-title"><label for="budget">本期新增资金</label></h2><span class="unit-code" aria-label="人民币">CNY</span></div>
-    <div class="budget-field"><span class="yen">¥</span><input id="budget" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="14,000"><button type="button" id="edit-budget" class="edit-icon" aria-label="编辑本期新增资金"><svg class="ico"><use href="#i-pencil"/></svg></button></div>
-    <dl class="capital-stats"><div><dt>当前持仓市值</dt><dd id="current-amount">¥0</dd></div><div><dt title="当前持仓市值与本期新增资金之和，未扣除交易费用">投入后预计总额</dt><dd id="future-amount">¥14,000</dd></div></dl>
+    <div class="budget-field"><span class="yen">¥</span><input id="budget" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="8,000"><button type="button" id="edit-budget" class="edit-icon" aria-label="编辑本期新增资金"><svg class="ico"><use href="#i-pencil"/></svg></button></div>
+    <dl class="capital-stats"><div><dt>当前持仓市值</dt><dd id="current-amount">¥0</dd></div><div><dt title="当前持仓市值与本期新增资金之和，未扣除交易费用">投入后预计总额</dt><dd id="future-amount">¥8,000</dd></div></dl>
     <a class="primary-btn" href="#rebalance"><svg class="ico"><use href="#i-sliders"/></svg>查看再平衡计划</a>
    </section>
   </div>
@@ -455,8 +481,9 @@ h1{font-size:clamp(2.1rem,3.1vw,2.85rem);line-height:1.14;letter-spacing:-.045em
    <div class="plan-head" aria-hidden="true"><span>基金名称</span><span>持仓市值（元）</span><span>目标权重</span><span>当前权重</span><span>计划调整金额</span><span>调整后权重</span></div>
    <div id="plan-rows"></div>
    <div class="plan-total"><span>目标权重合计 <b id="target-sum">100%</b></span><span id="cash-account"></span></div>
+   <div id="save-warning" role="status" hidden>浏览器未允许本地保存。当前测算有效，重新打开时需再次录入。</div>
    <div id="plan-error" role="alert" hidden></div>
-   <p class="plan-footnote">调整金额为测算值。场内交易单位、申购限额及费用以交易渠道为准。</p>
+   <p class="plan-footnote">计划金额未计入交易费用和申购限制。场内 ETF 按每手 100 份买入，未投入的余额可暂留货币基金。</p>
   </div>
   <span id="announcer" class="sr-only" role="status"></span>
  </section>
@@ -486,15 +513,25 @@ h1{font-size:clamp(2.1rem,3.1vw,2.85rem);line-height:1.14;letter-spacing:-.045em
 
 </main>
 <footer class="site-foot wrap"><span class="footer-brand">ALLOCATION</span><span>个人资产配置工作台</span></footer>
-<dialog id="rationale" aria-labelledby="r-title"><div class="modal-head"><div><p class="overline">默认战略配置</p><h2 id="r-title">配置依据</h2></div><button class="icon-btn close-dialog" aria-label="关闭配置依据"><svg class="ico"><use href="#i-close"/></svg></button></div>
+<dialog id="rationale" aria-labelledby="r-title"><div class="modal-head"><div><p class="overline">默认战略配置 · 政策核对至 <time id="policy-reviewed" datetime="2026-12-31">2026-12-31</time></p><h2 id="r-title">配置依据</h2></div><button class="icon-btn close-dialog" aria-label="关闭配置依据"><svg class="ico"><use href="#i-close"/></svg></button></div>
 <div class="modal-body rationale-body"><h3>组合风险预算</h3>
 <p>以人民币计价，投资期限为10–20年。权益基金占75%，承担主要波动并提供长期增长敞口。黄金占5%，人民币货币基金与短债合计20%，分别用于分散风险和管理流动性。权益集中于中美市场，海外基金合计45%，人民币回报还受汇率影响。</p>
 <p>这些比例是本组合的战略目标。长期资产回报研究支持权益风险溢价，生命周期研究强调收入风险与用款期限对持仓能力的影响，均未给出适用于所有人的固定比例。<sup class="refmarks"><a href="#ref-1" aria-label="参考依据 1">[1]</a><a href="#ref-2" aria-label="参考依据 2">[2]</a></sup></p>
-<h3>标的选择与权重</h3><div class="policy-list"><article class="policy-row"><header><strong>沪深300ETF</strong><span>境内权益核心</span></header><b class="policy-weight">30%</b><p>覆盖沪深两市规模大、流动性好的300只证券。占权益仓位的40%，保留对境内企业盈利的参与，同时约束单一市场权重。主要风险来自A股波动及大盘股风格集中。<sup class="refmarks"><a href="#ref-3" aria-label="参考依据 3">[3]</a></sup></p></article><article class="policy-row"><header><strong>标普500等权重</strong><span>海外权益核心</span></header><b class="policy-weight">35%</b><p>每季将标普500成分公司的权重调回约0.2%，降低超大市值公司的影响。配置35%使其占海外权益约78%，以较分散的个股权重为主。代价是换手增加，并可能长期落后于市值加权指数。<sup class="refmarks"><a href="#ref-4" aria-label="参考依据 4">[4]</a></sup></p></article><article class="policy-row"><header><strong>纳斯达克100</strong><span>大型成长股倾斜</span></header><b class="policy-weight">10%</b><p>从纳斯达克上市的大型非金融公司中选样。10%相当于海外权益约22%，提高大型成长公司的权重，同时限制与标普成分股重叠带来的集中风险。<sup class="refmarks"><a href="#ref-5" aria-label="参考依据 5">[5]</a></sup></p></article><article class="policy-row"><header><strong>黄金ETF</strong><span>跨资产分散</span></header><b class="policy-weight">5%</b><p>跟踪境内黄金现货价格。黄金在部分市场压力期具有分散作用，但价格仍会下跌，且不产生票息。以5%参与这种分散效应，控制单一商品对净值的影响。<sup class="refmarks"><a href="#ref-6" aria-label="参考依据 6">[6]</a><a href="#ref-7" aria-label="参考依据 7">[7]</a></sup></p></article><article class="policy-row"><header><strong>货币市场基金</strong><span>人民币流动性储备</span></header><b class="policy-weight">5%</b><p>投资短期货币市场工具。预留5%用于申购、赎回到账之间的资金周转和再平衡，减少临时卖出其他资产的需要。份额存在流动性和本金损失风险，实际到账时间取决于渠道。<sup class="refmarks"><a href="#ref-8" aria-label="参考依据 8">[8]</a></sup></p></article><article class="policy-row"><header><strong>短债基金</strong><span>人民币短久期债券</span></header><b class="policy-weight">15%</b><p>以短期债券的票息及价格变动获取回报。将防御性人民币资产中的四分之三配置于短债，兼顾持有收益与利率敏感性。信用利差扩大或利率上行时，净值仍可能回撤。<sup class="refmarks"><a href="#ref-9" aria-label="参考依据 9">[9]</a></sup></p></article></div><h3>参考依据</h3><ol class="policy-refs"><li id="ref-1"><a href="https://www.ubs.com/content/dam/assets/wm/static/cio/documents/giry2026-summary-public.pdf" target="_blank" rel="noopener noreferrer"><b>UBS／Dimson、Marsh、Staunton</b><span>Global Investment Returns Yearbook 2026 · 长期股债回报</span></a></li><li id="ref-2"><a href="https://doi.org/10.1093/rfs/hhab136" target="_blank" rel="noopener noreferrer"><b>Catherine，2022</b><span>劳动收入风险与生命周期配置 · Review of Financial Studies</span></a></li><li id="ref-3"><a href="https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/000300factsheet.pdf" target="_blank" rel="noopener noreferrer"><b>中证指数</b><span>沪深300指数单张 · 市场覆盖与选样范围</span></a></li><li id="ref-4"><a href="https://www.spglobal.com/spdji/en/education/article/sp-500-equal-weight-index-faq/" target="_blank" rel="noopener noreferrer"><b>S&P Dow Jones Indices</b><span>S&P 500 Equal Weight Index · 权重、再平衡与风格暴露</span></a></li><li id="ref-5"><a href="https://indexes.nasdaq.com/Index/Overview/NDX" target="_blank" rel="noopener noreferrer"><b>Nasdaq</b><span>Nasdaq-100 Index · 指数范围与成分资格</span></a></li><li id="ref-6"><a href="https://www.ecb.europa.eu/press/financial-stability-publications/fsr/focus/2025/html/ecb.fsrbox202505_02~7f616fcd3f.en.html" target="_blank" rel="noopener noreferrer"><b>欧洲中央银行，2025</b><span>Financial Stability Review · 黄金在不同压力情境中的表现</span></a></li><li id="ref-7"><a href="https://www.huaan.com.cn/upload2010/2026/03/06/003018184_c304574a-d2b1-3dc4-b228-5395a8d0b389.pdf" target="_blank" rel="noopener noreferrer"><b>华安基金</b><span>华安易富黄金ETF · 产品资料概要</span></a></li><li id="ref-8"><a href="https://www.csrc.gov.cn/csrc/c100028/c1001270/content.shtml" target="_blank" rel="noopener noreferrer"><b>中国证监会、中国人民银行</b><span>货币市场基金的流动性管理与投资风险</span></a></li><li id="ref-9"><a href="https://accountquery.chinaamc.com/fund/004673/index.shtml" target="_blank" rel="noopener noreferrer"><b>华夏基金</b><span>华夏短债债券C · 投资范围、投资策略与风险收益特征</span></a></li></ol></div></dialog>
+<h3>标的选择与权重</h3><div class="policy-list"><article class="policy-row"><header><strong>沪深300ETF</strong><span>境内权益核心</span></header><b class="policy-weight">30%</b><p>覆盖沪深两市规模大、流动性好的300只证券。占权益仓位的40%，保留对境内企业盈利的参与，同时约束单一市场权重。主要风险来自A股波动及大盘股风格集中。<sup class="refmarks"><a href="#ref-3" aria-label="参考依据 3">[3]</a></sup></p></article><article class="policy-row"><header><strong>标普500等权重</strong><span>海外权益核心</span></header><b class="policy-weight">35%</b><p>每季将标普500成分公司的权重调回约0.2%，降低超大市值公司的影响。配置35%使其占海外权益约78%，以较分散的个股权重为主。代价是换手增加，并可能长期落后于市值加权指数。<sup class="refmarks"><a href="#ref-4" aria-label="参考依据 4">[4]</a></sup></p></article><article class="policy-row"><header><strong>纳斯达克100</strong><span>大型成长股倾斜</span></header><b class="policy-weight">10%</b><p>从纳斯达克上市的大型非金融公司中选样。10%相当于海外权益约22%，提高大型成长公司的权重，同时限制与标普成分股重叠带来的集中风险。<sup class="refmarks"><a href="#ref-5" aria-label="参考依据 5">[5]</a></sup></p></article><article class="policy-row"><header><strong>黄金ETF</strong><span>跨资产分散</span></header><b class="policy-weight">5%</b><p>跟踪境内黄金现货价格。黄金在部分市场压力期具有分散作用，但价格仍会下跌，且不产生票息。以5%参与这种分散效应，控制单一商品对净值的影响。<sup class="refmarks"><a href="#ref-6" aria-label="参考依据 6">[6]</a><a href="#ref-7" aria-label="参考依据 7">[7]</a></sup></p></article><article class="policy-row"><header><strong>货币市场基金</strong><span>人民币流动性储备</span></header><b class="policy-weight">5%</b><p>投资短期货币市场工具。预留5%用于申购、赎回到账之间的资金周转和再平衡，减少临时卖出其他资产的需要。份额存在流动性和本金损失风险，实际到账时间取决于渠道。<sup class="refmarks"><a href="#ref-8" aria-label="参考依据 8">[8]</a></sup></p></article><article class="policy-row"><header><strong>短债基金</strong><span>人民币短久期债券</span></header><b class="policy-weight">15%</b><p>以短期债券的票息及价格变动获取回报。将防御性人民币资产中的四分之三配置于短债，兼顾持有收益与利率敏感性。信用利差扩大或利率上行时，净值仍可能回撤。<sup class="refmarks"><a href="#ref-9" aria-label="参考依据 9">[9]</a></sup></p></article></div><h3>申购渠道与存量管理</h3>
+<p>大成标普500等权重优先在大成直销申购人民币 A 类（096001）。自 2027 年 1 月 4 日起，直销新限额按 A、C 两类分别计算，A 类额度不足时可用 C 类（008401）补足。两类市值合并录入，共用一个目标权重。南方纳斯达克100通过南方直销申购人民币 I 类（021000），申购、定投和转换转入合并计入当日额度。<sup class="refmarks"><a href="#ref-10" aria-label="参考依据 10">[10]</a><a href="#ref-11" aria-label="参考依据 11">[11]</a></sup></p>
+<p>自 2027 年 1 月 1 日起，新增短债优先通过华夏基金直销或华夏财富申购华夏短债 A（004672），免申购费。新增货币基金优先通过易方达财富申购易方达货币 A（110006），销售服务费按日返还为基金份额。<sup class="refmarks"><a href="#ref-12" aria-label="参考依据 12">[12]</a><a href="#ref-13" aria-label="参考依据 13">[13]</a></sup></p>
+<p>支付宝原有的易方达货币 A 和华夏短债 C（004673）可继续持有，分别与同类新增持仓合计。自 2027 年 1 月 1 日起，代销的华夏短债 C 每笔持有满一年后继续计提的销售服务费，在赎回时返还。该规则不适用于货币基金。<sup class="refmarks"><a href="#ref-12" aria-label="参考依据 12">[12]</a><a href="#ref-14" aria-label="参考依据 14">[14]</a></sup></p>
+<h3>复核与执行</h3>
+<p>每月优先用新增资金补低配资产，每季度复核仓位，每年 1 月复查目标和渠道。仅用新增资金后，权益偏离目标达到 5 个百分点或黄金偏离超过 2 个百分点时，比较两种方案。默认目标下对应权益 70%–80%、黄金 3%–7%。复核提示不会触发交易。</p>
+<p class="fine">申购以交易渠道当日可用额度为准。限购时，未投入的资金暂留货币基金，下次按实际持仓重新测算。</p><h3>参考依据</h3><ol class="policy-refs"><li id="ref-1"><a href="https://www.ubs.com/content/dam/assets/wm/static/cio/documents/giry2026-summary-public.pdf" target="_blank" rel="noopener noreferrer"><b>UBS／Dimson、Marsh、Staunton</b><span>Global Investment Returns Yearbook 2026 · 长期股债回报</span></a></li><li id="ref-2"><a href="https://doi.org/10.1093/rfs/hhab136" target="_blank" rel="noopener noreferrer"><b>Catherine，2022</b><span>劳动收入风险与生命周期配置 · Review of Financial Studies</span></a></li><li id="ref-3"><a href="https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/000300factsheet.pdf" target="_blank" rel="noopener noreferrer"><b>中证指数</b><span>沪深300指数单张 · 市场覆盖与选样范围</span></a></li><li id="ref-4"><a href="https://www.spglobal.com/spdji/en/education/article/sp-500-equal-weight-index-faq/" target="_blank" rel="noopener noreferrer"><b>S&P Dow Jones Indices</b><span>S&P 500 Equal Weight Index · 权重、再平衡与风格暴露</span></a></li><li id="ref-5"><a href="https://indexes.nasdaq.com/Index/Overview/NDX" target="_blank" rel="noopener noreferrer"><b>Nasdaq</b><span>Nasdaq-100 Index · 指数范围与成分资格</span></a></li><li id="ref-6"><a href="https://www.ecb.europa.eu/press/financial-stability-publications/fsr/focus/2025/html/ecb.fsrbox202505_02~7f616fcd3f.en.html" target="_blank" rel="noopener noreferrer"><b>欧洲中央银行，2025</b><span>Financial Stability Review · 黄金在不同压力情境中的表现</span></a></li><li id="ref-7"><a href="https://www.huaan.com.cn/upload2010/2026/03/06/003018184_c304574a-d2b1-3dc4-b228-5395a8d0b389.pdf" target="_blank" rel="noopener noreferrer"><b>华安基金</b><span>华安易富黄金ETF · 产品资料概要</span></a></li><li id="ref-8"><a href="https://www.csrc.gov.cn/csrc/c100028/c1001270/content.shtml" target="_blank" rel="noopener noreferrer"><b>中国证监会、中国人民银行</b><span>货币市场基金的流动性管理与投资风险</span></a></li><li id="ref-9"><a href="https://www.chinaamc.com/fund/004672/index.shtml" target="_blank" rel="noopener noreferrer"><b>华夏基金</b><span>华夏短债债券 A · 投资范围与风险收益特征</span></a></li><li id="ref-10"><a href="https://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1699362#page=2" target="_blank" rel="noopener noreferrer"><b>大成基金</b><span>标普500等权重 · 人民币份额申购规则</span></a></li>
+<li id="ref-11"><a href="https://www.nffund.com/main/nffund/transaction-guide/product-status-and-limits.shtml" target="_blank" rel="noopener noreferrer"><b>南方基金</b><span>纳斯达克100 · 申购状态与限额（021000）</span></a></li>
+<li id="ref-12"><a href="https://www.sse.com.cn/disclosure/fund/announcement/c/new/2026-12-29/501217_20261229_QK84.pdf" target="_blank" rel="noopener noreferrer"><b>华夏基金</b><span>直销申购费与销售服务费返还规则</span></a></li>
+<li id="ref-13"><a href="https://www.sse.com.cn/disclosure/fund/announcement/c/new/2026-12-29/562930_20261229_1QBV.pdf#page=8" target="_blank" rel="noopener noreferrer"><b>易方达基金</b><span>货币基金销售服务费调整与按日返还</span></a></li>
+<li id="ref-14"><a href="https://www.csrc.gov.cn/shanxi/c106408/c7610160/content.shtml" target="_blank" rel="noopener noreferrer"><b>中国证监会山西监管局</b><span>公募基金销售费用新规实施说明</span></a></li></ol></div></dialog>
 <dialog id="method" aria-labelledby="m-title"><div class="modal-head"><div><h2 id="m-title">行情口径与来源</h2></div><button class="icon-btn close-dialog" aria-label="关闭行情说明"><svg class="ico"><use href="#i-close"/></svg></button></div>
  <div class="modal-body"><h3>区间涨跌幅</h3><p>以区间起点为 0%，曲线上各日的累计涨跌幅按（当日报价 ÷ 起点报价 − 1）× 100% 计算。5、20、60、180、250 日均指交易日，计算 N 日涨跌幅需要 N+1 个有效日线报价。红色表示上涨，绿色表示下跌，持平以灰色显示。</p>
  <p>实线为所选标的，虚线为市值加权的标普500指数。两条曲线各自从该市场的区间起点开始，按交易日序号对齐。两地休市安排可能不同，触摸曲线或使用左右方向键可查看各自的日期。</p>
- <h3>指数点位、ETF 市价与汇率</h3><p>股指均采用价格指数，斯托克欧洲600指数以欧元计价。标普500等权重 ETF（RSP）采用美国市场未复权的美元成交价格，作为等权重美股的行情参考。图中未计入分红再投资、交易费用及折算人民币的汇率影响。持有的两只 QDII 基金（096001、021000）的业绩应按其自身净值及分红计算。</p>
+ <h3>指数点位、ETF 市价与汇率</h3><p>股指均采用价格指数，斯托克欧洲600指数以欧元计价。标普500等权重 ETF（RSP）采用美国市场未复权的美元成交价格，作为等权重美股的行情参考。图中未计入分红再投资、交易费用及折算人民币的汇率影响。持有的 QDII 基金应按各份额的实际净值及分红计算收益。</p>
  <p>美元兑离岸人民币（USD/CNH）表示每 1 美元可兑换的离岸人民币金额。该汇率上涨表示美元相对离岸人民币升值。汇率区间按数据源的 UTC 日线计算。</p>
  <h3>跨资产指标</h3>
  <p>各卡片展示上一完整报价日的水平与所选区间的变化。区间以各序列实际可用的日线观测计数，末日可能不同。折线按各自量纲绘制。展开卡片可查看起点、终点及区间范围。</p>
@@ -513,12 +550,12 @@ h1{font-size:clamp(2.1rem,3.1vw,2.85rem);line-height:1.14;letter-spacing:-.045em
 <script>
 'use strict';
 const ASSETS = [
-  {id:'cn', name:'沪深300ETF', fund:'易方达沪深300ETF', code:'510310', detail:'场内 ETF', exchange:true, original:30, target:30, previous:30, legacy:30, group:'equity', role:'配置境内大盘股，承担 A 股市场波动风险。'},
-  {id:'sp', name:'标普500等权重', fund:'大成标普500等权重指数', code:'096001', detail:'QDII · 人民币 A 类', original:35, target:35, previous:30, legacy:30, group:'equity', role:'配置美股等权重组合，每季恢复等权，降低超大市值公司的集中度。'},
-  {id:'nd', name:'纳斯达克100', fund:'南方纳斯达克100指数发起', code:'021000', detail:'QDII · 人民币 I 类', original:10, target:10, previous:10, legacy:15, group:'equity', role:'增加大型成长股敞口，与等权重组合存在持股重叠。'},
-  {id:'au', name:'黄金ETF', fund:'华安黄金ETF', code:'518880', detail:'场内 ETF', exchange:true, original:10, target:5, previous:10, legacy:10, group:'gold', role:'提供黄金价格敞口，分散单一资产风险。黄金价格亦会下跌。'},
-  {id:'mm', name:'货币市场基金', fund:'易方达货币A', code:'110006', detail:'货币市场基金 · A 类', original:7.5, target:5, previous:5, legacy:7.5, group:'rmb', role:'用于人民币现金管理，为组合提供流动性。'},
-  {id:'bd', name:'短债基金', fund:'华夏短债债券C', code:'004673', detail:'短债基金 · C 类', original:7.5, target:15, previous:15, legacy:7.5, group:'rmb', role:'获取人民币短期债券收益，承担利率和信用风险。'}
+  {id:'cn', name:'沪深300ETF', fund:'易方达沪深300ETF', code:'510310', detail:'场内 ETF · 证券账户', exchange:true, original:30, target:30, previous:30, legacy:30, group:'equity', role:'配置境内大盘股，承担 A 股市场波动风险。'},
+  {id:'sp', name:'标普500等权重', fund:'大成标普500等权重指数', code:'096001', detail:'人民币 A · 大成直销', original:35, target:35, previous:30, legacy:30, group:'equity', role:'配置美股等权重组合，每季恢复等权，降低超大市值公司的集中度。'},
+  {id:'nd', name:'纳斯达克100', fund:'南方纳斯达克100指数发起', code:'021000', detail:'人民币 I · 南方直销', original:10, target:10, previous:10, legacy:15, group:'equity', role:'增加大型成长股敞口，与等权重组合存在持股重叠。'},
+  {id:'au', name:'黄金ETF', fund:'华安黄金ETF', code:'518880', detail:'场内 ETF · 证券账户', exchange:true, original:10, target:5, previous:10, legacy:10, group:'gold', role:'提供黄金价格敞口，分散单一资产风险。黄金价格亦会下跌。'},
+  {id:'mm', name:'货币市场基金', fund:'易方达货币A', code:'110006', detail:'易方达财富', parts:['支付宝存量 · 110006','易方达财富 · 110006'], original:7.5, target:5, previous:5, legacy:7.5, group:'rmb', role:'用于人民币现金管理，为组合提供流动性。'},
+  {id:'bd', name:'短债基金', fund:'华夏短债债券', code:'004672', detail:'短债基金 · A 类', parts:['支付宝存量 · C 类 004673','华夏直销 · A 类 004672'], original:7.5, target:15, previous:15, legacy:7.5, group:'rmb', role:'获取人民币短期债券收益，承担利率和信用风险。'}
 ];
 const sum = values => values.reduce((a,b)=>a+b,0);
 const num = new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2});
@@ -557,7 +594,7 @@ function planModel(state) {
   if(!amounts.every(Number.isFinite)||!Number.isFinite(budget))
     return {...base,error:'金额须为非负数，最多保留两位小数。'};
   if(!Number.isSafeInteger(total))return {...base,error:'组合总金额超出可精确计算的范围。'};
-  if(!targets.every(Number.isFinite))return {...base,error:'请为每只基金填写 0 至 100 之间的目标权重（%），最多保留两位小数。'};
+  if(!targets.every(Number.isFinite))return {...base,error:'请为每类资产填写 0 至 100 之间的目标权重（%），最多保留两位小数。'};
   if(weight!==10000)return {...base,error:'当前目标权重合计 '+percent(weight/100)+'，调整至 100% 后即可生成计划。'};
   const goals=allocate(total,targets);
   const gaps=goals.map((value,i)=>value-amounts[i]);
@@ -586,17 +623,17 @@ function equityReview(model) {
     outside:(gap<0n ? -gap : gap)>=500n*total
   };
 }
-const STATE_KEY='allocation-portfolio-v4';
+const STATE_KEY='allocation-portfolio-v5';
 const baseline=()=>({
   a:Object.fromEntries(ASSETS.map(a=>[a.id,''])),
   t:Object.fromEntries(ASSETS.map(a=>[a.id,String(a.target)])),
-  budget:'14000',mode:'add'
+  budget:'8000',mode:'add',parts:{}
 });
 function storageRead(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
 function storageWrite(key,data){try{localStorage.setItem(key,JSON.stringify(data));return true}catch{return false}}
 function loadPortfolio(){
   const state=baseline();
-  const versions=[[STATE_KEY,null],['allocation-portfolio-v3','previous'],['allocation-six-v1','legacy']];
+  const versions=[[STATE_KEY,null],['allocation-portfolio-v4',null],['allocation-portfolio-v3','previous'],['allocation-six-v1','legacy']];
   for(const [key,defaultField] of versions){
     const source=storageRead(key);
     if(!source||typeof source!=='object'||Array.isArray(source))continue;
@@ -608,6 +645,15 @@ function loadPortfolio(){
     }
     if(scalar(source.budget))state.budget=String(source.budget);
     state.mode=source.mode==='all'?'all':'add';
+    if(key===STATE_KEY){
+      for(const a of ASSETS){
+        const parts=source.parts?.[a.id];
+        if(a.parts&&Array.isArray(parts)&&parts.length===2&&parts.every(scalar)){
+          state.parts[a.id]=parts.map(String);
+          state.a[a.id]=partAmount(state.parts[a.id]);
+        }
+      }
+    }
     break;
   }
   return state;
@@ -1071,6 +1117,53 @@ function renderMacro(n){
   $('rate-spread').textContent=matched?'美中30年期国债利差  '+macroChange(MARKETS.us30,cn.get(matched[0]),matched[1]).label+'  ·  '+matched[0]+' 同日比较':'美中30年期国债利差  —（缺少同日报价）';
 }
 
+// A merged balance and a channel breakdown are mutually exclusive inputs.
+function partAmount(values){
+  const total=sum(values.map(s=>parseField(s,{allowEmpty:true})));
+  return Number.isSafeInteger(total)?(Math.floor(total/100)+'.'+String(total%100).padStart(2,'0')):'无效';
+}
+function connectParts(a,amount){
+  const id=a.id,btn=$('split-'+id),box=$('parts-'+id);
+  const inputs=a.parts.map((_,i)=>$('part-'+id+'-'+i));
+  const show=open=>{
+    box.hidden=!open;
+    btn.textContent=open?'收起明细':state.parts[id]?'分项明细':'分项录入';
+    btn.setAttribute('aria-expanded',String(open));
+    amount.readOnly=!!state.parts[id];
+    amount.setAttribute('aria-label',a.name+(amount.readOnly?'合计市值，点击编辑分项':'持仓市值，元'));
+  };
+  const paint=()=>{
+    const values=state.parts[id];
+    state.a[id]=partAmount(values);
+    const total=parseField(state.a[id]),ok=Number.isFinite(total);
+    amount.value=ok?number(total/100):'—';
+    $('sum-'+id).textContent=ok?money(total):'金额有误';
+    inputs.forEach((el,i)=>el.setAttribute('aria-invalid',String(!Number.isFinite(parseField(values[i],{allowEmpty:true})))));
+    if(!ok)show(true);
+  };
+  const load=()=>{inputs.forEach((el,i)=>el.value=state.parts[id][i]);paint()};
+  show(false);
+  if(state.parts[id])load();
+  btn.onclick=()=>{
+    if(!box.hidden){
+      if(Number.isFinite(parseField(state.a[id])))show(false);
+      else inputs.find(el=>el.getAttribute('aria-invalid')==='true')?.focus();
+      return;
+    }
+    if(!state.parts[id])state.parts[id]=[state.a[id],''];
+    show(true);load();renderPlan();
+  };
+  const edit=()=>{if(amount.readOnly){show(true);inputs[0].focus()}};
+  amount.addEventListener('click',edit);
+  amount.addEventListener('keydown',e=>{if(e.key==='Enter')edit()});
+  inputs.forEach((el,i)=>el.oninput=()=>{
+    state.parts[id][i]=normalizedInput(el.value);paint();renderPlan();
+  });
+  $('merge-'+id).onclick=()=>{
+    if(!Number.isFinite(parseField(state.a[id])))return;
+    delete state.parts[id];amount.value=state.a[id];show(false);renderPlan();amount.focus();
+  };
+}
 const state=loadPortfolio();
 function normalizedInput(value){
   const s=String(value??'').normalize('NFKC').trim();
@@ -1083,16 +1176,23 @@ function budgetDisplay(){
 function buildPortfolio(){
   $('asset-legend').innerHTML=ASSETS.map(a=>'<li><span class="name">'+a.name+'</span><span class="weight-track" aria-hidden="true"><i id="bar-'+a.id+'"></i></span><b id="legend-'+a.id+'"></b></li>').join('');
   $('plan-rows').innerHTML=ASSETS.map(a=>`<div class="plan-row">
-    <div class="plan-name"><div><b>${a.fund}</b><small>${a.code} · ${a.detail}</small></div></div>
+    <div class="plan-name"><div><div class="fund-line"><b>${a.fund}</b>${a.parts?`<button type="button" class="parts-btn" id="split-${a.id}" aria-controls="parts-${a.id}" aria-expanded="false">分项录入</button>`:''}</div><small>${a.id==='sp'?'大成直销 · A '+a.code+' / C 008401':a.id==='bd'?'新增 A '+a.code+' · 存量 C 004673':a.code+' · '+a.detail}</small></div></div>
     <div class="amount-cell"><label class="mobile-label" for="amt-${a.id}">持仓市值（元）</label><div class="field"><input class="num-input" id="amt-${a.id}" data-amount="${a.id}" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="${a.name}持仓市值，元"></div></div>
     <div class="target-cell"><label class="mobile-label" for="target-${a.id}">目标权重</label><div class="field target-field"><input class="num-input" id="target-${a.id}" data-target="${a.id}" type="text" inputmode="decimal" autocomplete="off" aria-label="${a.name}目标权重，百分比"><span>%</span></div></div>
     <div class="current-cell"><span class="mobile-label">当前</span><span class="current-weight" id="now-${a.id}"></span></div>
     <div class="order-cell"><span class="order-val" id="order-${a.id}"></span></div>
     <div class="after-cell"><span class="mobile-label">调整后</span><span class="after-weight" id="after-${a.id}"></span></div>
+    ${a.parts?`<div class="parts" hidden id="parts-${a.id}">
+      ${a.parts.map((label,i)=>`<label><span>${label}</span><input class="num-input" id="part-${a.id}-${i}" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="${a.fund}，${label}市值，元"></label>`).join('')}
+      <div class="parts-total"><span>合计市值</span><b id="sum-${a.id}"></b></div>
+      <button type="button" class="link-btn" id="merge-${a.id}">改用合计录入</button>
+      <small>拆分时原合计暂列入支付宝，请按实际余额修改。两项相加只计一次，改用合计录入后仅保留总额。</small>
+    </div>`:''}
    </div>`).join('');
   for(const a of ASSETS){
     const amount=$('amt-'+a.id),target=$('target-'+a.id);
     amount.value=state.a[a.id];target.value=state.t[a.id];
+    if(a.parts)connectParts(a,amount);
     amount.addEventListener('input',()=>{state.a[a.id]=normalizedInput(amount.value);renderPlan()});
     target.addEventListener('input',()=>{state.t[a.id]=normalizedInput(target.value);renderPlan()});
   }
@@ -1104,7 +1204,7 @@ function buildPortfolio(){
   for(const el of document.querySelectorAll('[data-mode]'))el.addEventListener('click',()=>{state.mode=el.dataset.mode;renderPlan()});
   $('reset-target').addEventListener('click',()=>{
     for(const a of ASSETS){state.t[a.id]=String(a.target);$('target-'+a.id).value=state.t[a.id]}
-    renderPlan();$('announcer').textContent='已恢复六只基金的默认目标权重。';
+    renderPlan();$('announcer').textContent='已恢复六类资产的默认目标权重。';
   });
   renderPlan();
 }
@@ -1139,14 +1239,21 @@ function renderReview(model){
   $('overview-drift').textContent=review?formatGap(review.current-review.target):'—';
   if(model.error) return;
   const box=$('quarter-review');
-  box.dataset.state=review?.outside?'due':'normal';
+  const g=ASSETS.findIndex(a=>a.id==='au');
+  const goldAfter=model.amounts[g]+model.additions[g];
+  const goldDrift=BigInt(goldAfter)*10000n-BigInt(model.total)*BigInt(model.targets[g]);
+  const goldOutside=review&&(goldDrift>200n*BigInt(model.total)||goldDrift< -200n*BigInt(model.total));
+  box.dataset.state=review?.outside||goldOutside?'due':'normal';
   if(!review){
-    $('review-decision').textContent=model.budget?'建仓按目标权重分配。已有持仓时，请先录入市值。':'录入持仓市值后，可复核权益权重。';
+    $('review-decision').textContent=model.budget?'当前按空仓测算。已有持仓时，请先录入市值。':'录入持仓市值后，可复核权益权重。';
     $('review-detail').textContent='';
     return;
   }
-  $('review-decision').textContent=review.outside?'预计权益权重'+(review.projected>review.target?'高于':'低于')+'目标 '+number(Math.abs(review.projected-review.target))+' 个百分点，可比较卖出再平衡方案。':'权益偏离未达复核阈值，本季可继续用新增资金调节。';
-  $('review-detail').textContent='目标 '+percent(review.target)+'  ·  当前 '+percent(review.current)+'  ·  仅投入新增资金后 '+percent(review.projected)+'  ·  复核阈值 ±5 个百分点';
+  const checks=[];
+  if(review.outside)checks.push('权益预计 '+percent(review.projected));
+  if(goldOutside)checks.push('黄金预计 '+percent(100*goldAfter/model.total)+'（目标 '+percent(model.targets[g]/100)+'）');
+  $('review-decision').textContent=checks.length?checks.join('，')+'，建议比较两种再平衡方案。':'权益与黄金均在复核范围内，可优先用新增资金调节。';
+  $('review-detail').textContent='权益目标 '+percent(review.target)+'  ·  当前 '+percent(review.current)+'  ·  仅用新增资金后 '+percent(review.projected)+'  ·  复核阈值为权益 ±5、黄金 ±2 个百分点';
 }
 function selectSegment(group,key,value){
   const buttons=Array.from(group.querySelectorAll('button'));
@@ -1210,7 +1317,7 @@ function renderPlan(){
     const gaps=m.targets.map((target,i)=>target/100-100*m.amounts[i]/m.current);
     const largest=Math.max(...gaps),asset=ASSETS[gaps.indexOf(largest)];
     note=largest>=.01?asset.name+'低于目标 '+number(largest)+' 个百分点':'各项权重接近目标';
-  }else if(!m.error&&m.budget>0){note='按目标权重分配新增资金'}
+  }else if(!m.error&&m.budget>0){note='按目标权重测算'}
   $('plan-mode-note').textContent=note;
   ASSETS.forEach((a,i)=>{
     $('amt-'+a.id).setAttribute('aria-invalid',String(!validMoney(m.amounts[i])));
@@ -1222,7 +1329,7 @@ function renderPlan(){
   $('plan-error').hidden=!m.error;$('plan-error').textContent=m.error||'';
   $('cash-account').textContent=m.error?'':state.mode==='all'?'计划买入 '+money(m.bought)+' · 计划卖出 '+money(m.sold):'本期计划投入 '+money(m.bought);
   renderRing(m);
-  storageWrite(STATE_KEY,state);
+  $('save-warning').hidden=storageWrite(STATE_KEY,state);
 }
 function attachDialog(buttonId,dialogId){
   const dialog=$(dialogId),trigger=$(buttonId);
